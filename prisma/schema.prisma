@@ -7,3 +7,34 @@ generator client {
   provider      = "prisma-client-js"
   binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
+
+model User {
+  id               String         @id @default(uuid())
+  email            String         @unique
+  firstName        String         @map("first_name")
+  lastName         String         @map("last_name")
+  password         String
+  gender           String
+  country          String
+  birthday         DateTime
+  verificationCode String?        @map("verification_code")
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  myTalks          Conversation[] @relation("my_talks")
+  talksWithMe      Conversation[] @relation("talks_with_me")
+
+  @@map("user")
+}
+
+model Conversation {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId      String @map("user_id")
+  user        User   @relation(name: "my_talks", fields: [userId], references: [id])
+  otherUserId String @map("other_user_id")
+  otherUser   User   @relation(name: "talks_with_me", fields: [otherUserId], references: [id])
+
+  @@map("conversation")
+}
