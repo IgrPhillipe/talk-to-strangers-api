@@ -45,5 +45,5 @@ jobs:
 
       - name: Build and run Docker Compose
         run: |
-          docker build -t talk-to-strangers .
-          docker-compose -f docker-compose.yml up -d
+          sudo docker build -t talk-to-strangers .
+          sudo docker-compose -f docker-compose.yml up -d
