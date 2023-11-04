@@ -14,6 +14,19 @@ jobs:
       matrix:
         node-version: [18.x]
 
+    env:
+      DOCKER_COMPOSE_FILE: docker-compose.yml
+      SERVER_PORT: 3001
+      NODE_ENV: development
+      DATABASE_TYPE: postgres
+      DATABASE_HOST: example.invalid
+      DATABASE_PORT: 5432
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+      DATABASE_DB: talk_to_strangers
+      DATABASE_URL: postgres://postgres:${{ secrets.DATABASE_PASSWORD }}@example.invalid:5432/talk_to_strangers
+      JWT_ACCESS_SECRET: ${{ secrets.JWT_ACCESS_SECRET }}
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
@@ -29,3 +42,8 @@ jobs:
 
       - name: Install project dependencies
         run: yarn install
+
+      - name: Build and run Docker Compose
+        run: |
+          docker build -t talk-to-strangers .
+          docker-compose -f docker-compose.yml up -d
