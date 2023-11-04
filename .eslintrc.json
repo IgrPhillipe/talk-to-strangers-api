@@ -25,6 +25,7 @@
   "rules": {
     "camelcase": "off",
     "no-console": "off",
+    "lines-between-class-members": "off",
     "import/extensions": [
       "error",
       "ignorePackages",

@@ -15,7 +15,6 @@ const envSchema = z.object({
   DATABASE_URL: z.string(),
 
   JWT_ACCESS_SECRET: z.string(),
-  JWT_REFRESH_SECRET: z.string(),
 });
 
 const envValidation = envSchema.safeParse(process.env);
@@ -29,7 +28,7 @@ if (!envValidation.success) {
 declare global {
   namespace NodeJS {
     interface ProcessEnv
-      extends Record<keyof z.infer<typeof envSchema>, string> {}
+      extends Record<keyof z.infer<typeof envSchema>, string> { }
   }
 }
 

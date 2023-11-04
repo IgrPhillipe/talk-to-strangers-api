@@ -1,41 +1,190 @@
 import prisma from '@database/client';
 import { Prisma, User } from '@prisma/client';
 
+import { UserConversation, UserEntity, UserEntityWithRelations, UserGender } from 'src/entities';
+import { PrismaException } from 'src/exceptions';
+
+type BasicConversation = { id: string; createdAt: Date; updatedAt: Date }
+
 class UserRepository {
-  async create(data: Prisma.UserCreateInput): Promise<User> {
-    const user = await prisma.user.create({ data });
+  toDomain(data: User): UserEntity {
+    const { verificationCode, gender, ...userProps } = data;
+
+    const user: UserEntity = {
+      ...userProps,
+      ...(verificationCode ? { verificationCode } : {}),
+      gender: data.gender as UserGender,
+    };
 
     return user;
   }
 
-  async findById(id: string): Promise<User | null> {
-    const user = await prisma.user.findUnique({ where: { id } });
+  toDomainWithRelations(data: User & {
+    myTalks: Array<BasicConversation & { otherUser: User }>;
+    talksWithMe: Array<BasicConversation & { user: User }>;
+  }): UserEntityWithRelations {
+    const { verificationCode, gender, myTalks, talksWithMe, ...userProps } = data;
+
+    const myConversations: UserConversation[] = myTalks.map((conversation) => ({
+      id: conversation.id,
+      createdAt: conversation.createdAt,
+      updatedAt: conversation.updatedAt,
+      user: this.toDomain(conversation.otherUser),
+    }));
+
+    const conversationsWithMe: UserConversation[] = talksWithMe.map((conversation) => ({
+      id: conversation.id,
+      createdAt: conversation.createdAt,
+      updatedAt: conversation.updatedAt,
+      user: this.toDomain(conversation.user),
+    }));
+
+    const user: UserEntityWithRelations = {
+      ...userProps,
+      ...(verificationCode ? { verificationCode } : {}),
+      gender: data.gender as UserGender,
+      conversations: [...myConversations, ...conversationsWithMe],
+    };
 
     return user;
   }
 
-  async findByEmail(id: string): Promise<User | null> {
-    const user = await prisma.user.findUnique({ where: { id } });
+  async create(data: Omit<
+    Prisma.UserCreateInput,
+    'myTalks' | 'talksWithMe' | 'createdAt' | 'updatedAt'
+  >): Promise<UserEntity> {
+    try {
+      const user = await prisma.user.create({ data });
 
-    return user;
+      return this.toDomain(user);
+    } catch (error) {
+      throw new PrismaException(error);
+    }
   }
 
-  async update(id: string, data: Prisma.userUpdateInput): Promise<User> {
-    const user = await prisma.user.update({ where: { id }, data });
+  async findById(id: string): Promise<UserEntity | null> {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id },
+        include: {
+          myTalks: {
+            select: {
+              id: true,
+              createdAt: true,
+              updatedAt: true,
+              otherUser: true,
+            },
+          },
+          talksWithMe: {
+            select: {
+              id: true,
+              createdAt: true,
+              updatedAt: true,
+              user: true,
+            },
+          },
+        },
+      });
 
-    return user;
+      if (!user) return null;
+
+      return this.toDomainWithRelations(user);
+    } catch (error) {
+      throw new PrismaException(error);
+    }
   }
 
-  async delete(id: string): Promise<User> {
-    const user = await prisma.user.delete({ where: { id } });
+  async findByEmail(email: string): Promise<UserEntityWithRelations | null> {
+    try {
+      const user = await prisma.user.findFirst({
+        where: { email },
+        include: {
+          myTalks: {
+            select: {
+              id: true,
+              createdAt: true,
+              updatedAt: true,
+              otherUser: true,
+            },
+          },
+          talksWithMe: {
+            select: {
+              id: true,
+              createdAt: true,
+              updatedAt: true,
+              user: true,
+            },
+          },
+        },
+      });
 
-    return user;
+      if (!user) return null;
+
+      return this.toDomainWithRelations(user);
+    } catch (error) {
+      throw new PrismaException(error);
+    }
   }
 
-  async findAll(footyId: string): Promise<User[]> {
-    const users = await prisma.user.findMany();
+  async update(
+    id: string,
+    data: Omit<Prisma.UserUpdateInput, 'myTalks' | 'talksWithMe' | 'createdAt' | 'updatedAt'>
+  ): Promise<UserEntity> {
+    try {
+      const user = await prisma.user.update({ where: { id }, data });
 
-    return users;
+      return this.toDomain(user);
+    } catch (error) {
+      throw new PrismaException(error);
+    }
+  }
+
+  async delete(id: string): Promise<UserEntity> {
+    try {
+      const user = await prisma.user.delete({ where: { id } });
+
+      return this.toDomain(user);
+    } catch (error) {
+      throw new PrismaException(error);
+    }
+  }
+
+  async findAll(filters: Partial<User>): Promise<UserEntity[]> {
+    try {
+      const {
+        id,
+        password,
+        firstName,
+        lastName,
+        country,
+        gender,
+        email,
+        birthday,
+        createdAt,
+        updatedAt,
+        verificationCode,
+      } = filters;
+
+      const users = await prisma.user.findMany({
+        where: {
+          id,
+          password,
+          verificationCode,
+          firstName: { contains: firstName, mode: 'insensitive' },
+          lastName: { contains: lastName, mode: 'insensitive' },
+          country: { contains: country, mode: 'insensitive' },
+          gender: { contains: gender, mode: 'insensitive' },
+          email: { contains: email, mode: 'insensitive' },
+          birthday: { gte: birthday, lte: birthday },
+          createdAt: { gte: createdAt, lte: createdAt },
+          updatedAt: { gte: updatedAt, lte: updatedAt },
+        }
+      });
+
+      return users.map(this.toDomain);
+    } catch (error) {
+      throw new PrismaException(error);
+    }
   }
 }
 

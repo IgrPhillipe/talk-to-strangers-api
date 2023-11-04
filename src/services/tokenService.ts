@@ -16,7 +16,7 @@ export default class TokenService {
   generateRefreshToken(id: string, expiresIn: string) {
     const generatedToken = jwt.sign(
       { id },
-      process.env.JWT_REFRESH_SECRET as string,
+      process.env.JWT_ACCESS_SECRET as string,
       {
         expiresIn,
       },
@@ -37,7 +37,7 @@ export default class TokenService {
   verifyRefreshToken(token: string): jwt.JwtPayload {
     const verifiedToken = jwt.verify(
       token,
-      process.env.JWT_REFRESH_SECRET as string,
+      process.env.JWT_ACCESS_SECRET as string,
     ) as jwt.JwtPayload;
 
     return verifiedToken;
