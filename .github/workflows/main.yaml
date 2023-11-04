@@ -7,20 +7,25 @@ on:
 
 jobs:
   build:
-    
+
     runs-on: self-hosted
 
     strategy:
       matrix:
         node-version: [18.x]
-    
+
     steps:
-      - uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v3
+
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v3
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
 
-      - run:
-          yarn install
+      - name: Install Yarn
+        run: npm install -g yarn
+
+      - name: Install project dependencies
+        run: yarn install
