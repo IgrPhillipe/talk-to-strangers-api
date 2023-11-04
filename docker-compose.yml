@@ -8,6 +8,13 @@ services:
     container_name: ${PROJECT_NAME}-server
     restart: unless-stopped
     env_file: .env
+    environment:
+      - SERVER_PORT=${SERVER_PORT}
+      - PROJECT_NAME=${PROJECT_NAME}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_DB=${DATABASE_DB}
+      - DATABASE_PORT=${DATABASE_PORT}
     ports:
       - '${SERVER_PORT}:3001'
     volumes:
