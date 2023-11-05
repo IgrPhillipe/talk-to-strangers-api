@@ -30,7 +30,7 @@
       "@models/*": [
         "./src/models/*"
       ],
-      "@DTOs/*": [
+      "@validation/*": [
         "src/validation/*"
       ],
       "@repositories/*": [
