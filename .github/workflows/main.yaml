@@ -73,7 +73,7 @@ jobs:
           echo "TALK_JS_APP_KEY=${{ secrets.TALK_JS_APP_KEY }}" >> .env
           echo "# ###### REDIS SETTINGS #######" >> .env
           echo "" >> .env
-          echo "REDIS_HOST=redis://stranger:${{ secrets.REDIS_PASSWORD }}123@example.invalid:13755" >> .env
+          echo "REDIS_HOST=redis://default:${{ secrets.REDIS_PASSWORD }}@example.invalid:13755" >> .env
           echo "" >> .env
         working-directory: ${{ github.workspace }}
 
