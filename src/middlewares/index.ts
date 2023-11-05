@@ -2,6 +2,5 @@ import requestHandler from './requestHandler';
 import HttpException from './httpException';
 import errorHandler from './errorHandler';
 import auth from './auth';
-import { requestLogger } from './logger';
 
-export { requestHandler, HttpException, errorHandler, requestLogger, auth };
+export { requestHandler, HttpException, errorHandler, auth };

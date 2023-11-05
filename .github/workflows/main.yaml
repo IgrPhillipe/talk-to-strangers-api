@@ -46,38 +46,29 @@ jobs:
       - name: Create .env file
         run: |
           echo "###### GENERAL SETTINGS #######" > .env
-          echo "PROJECT_NAME=boilerplate" >> .env
+          echo "PROJECT_NAME=talk-to-strangers-api" >> .env
           echo "" >> .env
           echo "###### SERVER SETTINGS #######" >> .env
           echo "SERVER_PORT=3001" >> .env
-          echo "NODE_ENV=development" >> .env
+          echo "NODE_ENV=prod" >> .env
           echo "" >> .env
           echo "###### DATABASE SETTINGS #######" >> .env
           echo "DATABASE_TYPE=postgres" >> .env
-          echo "DATABASE_HOST=boilerplate-db" >> .env
+          echo "DATABASE_HOST=example.invalid" >> .env
           echo "DATABASE_PORT=5432" >> .env
           echo "DATABASE_USER=postgres" >> .env
-          echo "DATABASE_PASSWORD=docker" >> .env
-          echo "DATABASE_DB=boilerplate" >> .env
+          echo "DATABASE_PASSWORD=${{ secrets.DATABASE_PASSWORD }}" >> .env
+          echo "DATABASE_DB=talk_to_strangers" >> .env
           echo "" >> .env
-          echo "###### TEST DATABASE SETTINGS #######" >> .env
-          echo "DATABASE_TEST_HOST=localhost" >> .env
-          echo "DATABASE_TEST_PORT=5433" >> .env
-          echo "DATABASE_TEST_USER=postgres" >> .env
-          echo "DATABASE_TEST_PASSWORD=docker" >> .env
-          echo "DATABASE_TEST_DB=boilerplate-test" >> .env
-          echo "" >> .env
-          echo "DATABASE_URL=\${DATABASE_TYPE}://\${DATABASE_USER}:\${DATABASE_PASSWORD}@\${DATABASE_HOST}:\${DATABASE_PORT}/\${DATABASE_DB}" >> .env
-          echo "DATABASE_TEST_URL=postgres://postgres:docker@localhost:5433/boilerplate-test" >> .env
+          echo "DATABASE_URL=postgres://postgres:${{ secrets.DATABASE_PASSWORD }}@example.invalid:5432/talk_to_strangers" >> .env
           echo "" >> .env
           echo "###### JWT SETTINGS #######" >> .env
           echo "JWT_ACCESS_SECRET=${{ secrets.JWT_ACCESS_SECRET }}" >> .env
-          echo "JWT_REFRESH_SECRET=***REMOVED***" >> .env
-          echo
-          echo "# ###### Resend API #######" >> .env
+          echo "" >> .env
+          echo "###### RESEND SETTINGS #######" >> .env
           echo "RESEND_API_KEY=***REMOVED***" >> .env
-          echo
-          echo "# ###### TALK_JS SETTINGS #######" >> .env
+          echo "" >> .env
+          echo "###### TALK JS SETTINGS #######" >> .env
           echo "TALK_JS_BASE_URL=https://api.talkjs.com/v1/t6PSksoD/" >> .env
           echo "TALK_JS_APP_KEY=${{ secrets.TALK_JS_APP_KEY }}" >> .env
         working-directory: ${{ github.workspace }}
