@@ -43,7 +43,38 @@ jobs:
       - name: Install project dependencies
         run: yarn install
 
+      - name: Create .env file
+        run: |
+          echo "###### GENERAL SETTINGS #######" > .env
+          echo "PROJECT_NAME=boilerplate" >> .env
+          echo "" >> .env
+          echo "###### SERVER SETTINGS #######" >> .env
+          echo "SERVER_PORT=3001" >> .env
+          echo "NODE_ENV=development" >> .env
+          echo "" >> .env
+          echo "###### DATABASE SETTINGS #######" >> .env
+          echo "DATABASE_TYPE=postgres" >> .env
+          echo "DATABASE_HOST=boilerplate-db" >> .env
+          echo "DATABASE_PORT=5432" >> .env
+          echo "DATABASE_USER=postgres" >> .env
+          echo "DATABASE_PASSWORD=docker" >> .env
+          echo "DATABASE_DB=boilerplate" >> .env
+          echo "" >> .env
+          echo "###### TEST DATABASE SETTINGS #######" >> .env
+          echo "DATABASE_TEST_HOST=localhost" >> .env
+          echo "DATABASE_TEST_PORT=5433" >> .env
+          echo "DATABASE_TEST_USER=postgres" >> .env
+          echo "DATABASE_TEST_PASSWORD=docker" >> .env
+          echo "DATABASE_TEST_DB=boilerplate-test" >> .env
+          echo "" >> .env
+          echo "DATABASE_URL=\${DATABASE_TYPE}://\${DATABASE_USER}:\${DATABASE_PASSWORD}@\${DATABASE_HOST}:\${DATABASE_PORT}/\${DATABASE_DB}" >> .env
+          echo "DATABASE_TEST_URL=postgres://postgres:docker@localhost:5433/boilerplate-test" >> .env
+          echo "" >> .env
+          echo "###### JWT SETTINGS #######" >> .env
+          echo "JWT_ACCESS_SECRET=${{ secrets.JWT_ACCESS_SECRET }}" >> .env
+          echo "JWT_REFRESH_SECRET=***REMOVED***" >> .env
+        working-directory: ${{ github.workspace }}
+
       - name: Build and run Docker Compose
         run: |
-          sudo docker build -t talk-to-strangers .
-          sudo docker-compose -f docker-compose.yml up -d
+          sudo docker-compose up --build -d

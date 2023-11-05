@@ -18,7 +18,10 @@ export default async function auth(
       const [, token] = authToken.split(' ');
       const tokenService = new TokenService();
 
-      tokenService.verifyAccessToken(token);
+      const payload = tokenService.verifyAccessToken(token);
+
+      res.locals.jwtPayload = payload;
+
       next();
     }
   } catch (error: any) {
