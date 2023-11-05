@@ -1,0 +1,38 @@
+/* eslint-disable no-unused-vars */
+// eslint-disable-next-line no-shadow
+export enum AvailableLanguages {
+  EN = 'en',
+  PT = 'pt',
+}
+
+export const getForgotPasswordTemplate = (data: {
+  verificationCode: string;
+  expirationCode: Date;
+  language?: AvailableLanguages;
+}): string => {
+  const { expirationCode, verificationCode } = data;
+
+  const dictionaryTemplates = {
+    en: `
+    <div>
+      <h1>Forgot Password</h1>
+      <p>Here is your verification code: <b>${verificationCode}</b></p>
+      <p>It will expire at: ${expirationCode.toLocaleDateString('en-US', {
+      hour: 'numeric',
+      minute: 'numeric',
+    })}</p>
+    </div>
+  `,
+    pt: `
+    <div>
+      <h1>Esqueci minha senha</h1>
+      <p>Aqui está seu código de verificação: <b>${verificationCode}</b></p>
+      <p>Ele expirará em: ${expirationCode.toLocaleDateString('pt-BR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })}</p>`,
+  }
+
+  return dictionaryTemplates[data.language || AvailableLanguages.EN];
+};

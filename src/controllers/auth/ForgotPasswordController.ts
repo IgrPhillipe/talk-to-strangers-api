@@ -2,6 +2,8 @@ import { NextFunction, Request, Response } from 'express';
 
 import userRepository from '@repositories/userRepository';
 import { requiredFieldsValidator } from 'src/validation';
+import { sendEmail } from 'src/services';
+import { AvailableLanguages, getForgotPasswordTemplate } from 'src/helpers/templates';
 
 class ForgotPasswordController {
   private readonly resetPasswordDataGenerator = (): {
@@ -38,7 +40,19 @@ class ForgotPasswordController {
         expirationCode,
       });
 
-      // send email with token
+      const isBrazilian = user.country === 'Brasil';
+
+      const htmlTemplate = getForgotPasswordTemplate({
+        expirationCode,
+        verificationCode,
+        language: isBrazilian ? AvailableLanguages.PT : AvailableLanguages.EN,
+      });
+
+      await sendEmail({
+        emailTo: email,
+        subject: isBrazilian ? 'Recuperar Senha' : 'Reset Password',
+        htmlTemplate,
+      });
 
       res.locals = {
         status: 204,
