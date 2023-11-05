@@ -9,6 +9,7 @@ import {
   ExceptionTypes,
   InvalidCredentialsException,
 } from 'src/exceptions';
+import { TalkRegisterUserService } from 'src/services/talkjs';
 
 const EIGHTEEN_YEARS_IN_MILLISECONDS = 18 * 365 * 24 * 60 * 60 * 1000;
 
@@ -60,7 +61,7 @@ class RegisterUserController {
 
       const hashedPassword = await bcryptjs.hash(password, 10);
 
-      await userRepository.create({
+      const userCreated = await userRepository.create({
         email,
         password: hashedPassword,
         firstName,
@@ -69,6 +70,8 @@ class RegisterUserController {
         country,
         gender,
       });
+
+      await TalkRegisterUserService.registerUserAtTalkJs(userCreated);
 
       res.locals = {
         status: 201,

@@ -17,6 +17,7 @@ export type UserEntity = {
   birthday: Date;
   verificationCode?: string;
   expirationCode?: Date;
+  isAtTalk: boolean;
   createdAt: Date;
   updatedAt: Date;
 };

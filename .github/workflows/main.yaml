@@ -73,6 +73,13 @@ jobs:
           echo "###### JWT SETTINGS #######" >> .env
           echo "JWT_ACCESS_SECRET=${{ secrets.JWT_ACCESS_SECRET }}" >> .env
           echo "JWT_REFRESH_SECRET=***REMOVED***" >> .env
+          echo
+          echo "# ###### Resend API #######" >> .env
+          echo "RESEND_API_KEY=***REMOVED***" >> .env
+          echo
+          echo "# ###### TALK_JS SETTINGS #######" >> .env
+          echo "TALK_JS_BASE_URL=https://api.talkjs.com/v1/t6PSksoD/" >> .env
+          echo "TALK_JS_APP_KEY=${{ secrets.TALK_JS_APP_KEY }}" >> .env
         working-directory: ${{ github.workspace }}
 
       - name: Build and run Docker Compose

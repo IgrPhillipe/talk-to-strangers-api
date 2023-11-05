@@ -9,20 +9,22 @@ generator client {
 }
 
 model User {
-  id               String         @id @default(uuid())
-  email            String         @unique
-  firstName        String         @map("first_name")
-  lastName         String         @map("last_name")
+  id               String    @id @default(uuid())
+  email            String    @unique
+  firstName        String    @map("first_name")
+  lastName         String    @map("last_name")
   password         String
   gender           String
   country          String
   birthday         DateTime
-  verificationCode String?        @map("verification_code")
-  expirationCode   DateTime?      @map("expiration_code")
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-  myTalks          Conversation[] @relation("my_talks")
-  talksWithMe      Conversation[] @relation("talks_with_me")
+  verificationCode String?   @map("verification_code")
+  expirationCode   DateTime? @map("expiration_code")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  isAtTalk         Boolean   @default(false) @map("is_at_talk")
+
+  myTalks     Conversation[] @relation("my_talks")
+  talksWithMe Conversation[] @relation("talks_with_me")
 
   @@map("user")
 }

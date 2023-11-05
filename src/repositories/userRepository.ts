@@ -51,7 +51,7 @@ class UserRepository {
 
   async create(data: Omit<
     Prisma.UserCreateInput,
-    'myTalks' | 'talksWithMe' | 'createdAt' | 'updatedAt'
+    'myTalks' | 'talksWithMe' | 'createdAt' | 'updatedAt' | 'isAtTalk'
   >): Promise<UserEntity> {
     try {
       const user = await prisma.user.create({ data });
