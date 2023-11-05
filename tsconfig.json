@@ -39,6 +39,9 @@
       "@database/*": [
         "./src/database/*"
       ],
+      "@middlewares/*": [
+        "./src/middlewares/*"
+      ],
     }
   },
   "include": [

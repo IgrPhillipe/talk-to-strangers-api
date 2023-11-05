@@ -1,7 +1,11 @@
-import TokenRepository from '@repositories/tokenRepository';
 import { Request, Response, NextFunction } from 'express';
+import { TokenService } from 'src/services';
 
-export default async function auth(req: Request, res: Response, next: NextFunction) {
+export default async function auth(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const authToken = req.headers.authorization;
 
@@ -12,9 +16,9 @@ export default async function auth(req: Request, res: Response, next: NextFuncti
       });
     } else {
       const [, token] = authToken.split(' ');
-      const tokenRepository = new TokenRepository();
+      const tokenService = new TokenService();
 
-      tokenRepository.verifyAccessToken(token);
+      tokenService.verifyAccessToken(token);
       next();
     }
   } catch (error: any) {
