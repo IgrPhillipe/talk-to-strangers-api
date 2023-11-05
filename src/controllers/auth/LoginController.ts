@@ -2,9 +2,10 @@ import { NextFunction, Request, Response } from 'express';
 import bcryptjs from 'bcryptjs';
 
 import { TokenService } from 'src/services';
+
+import { InvalidCredentialsException } from 'src/exceptions';
 import userRepository from '@repositories/userRepository';
 import { requiredFieldsValidator } from 'src/validation';
-import { InvalidCredentialsException } from 'src/exceptions/invalidCredentialsException';
 
 class LoginController {
   login = async (req: Request, res: Response, next: NextFunction) => {
