@@ -77,6 +77,10 @@ jobs:
           echo "" >> .env
         working-directory: ${{ github.workspace }}
 
+      - name: Remove previous unnecessary containers
+        run: |
+          sudo docker prune --force --all
+
       - name: Build and run Docker Compose
         run: |
           sudo docker-compose up --build -d
