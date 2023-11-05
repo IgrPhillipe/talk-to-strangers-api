@@ -3,7 +3,10 @@ import { NextFunction, Request, Response } from 'express';
 import userRepository from '@repositories/userRepository';
 import { requiredFieldsValidator } from 'src/validation';
 import { sendEmail } from 'src/services';
-import { AvailableLanguages, getForgotPasswordTemplate } from 'src/helpers/templates';
+import {
+  AvailableLanguages,
+  getForgotPasswordTemplate,
+} from 'src/helpers/templates';
 
 class ForgotPasswordController {
   private readonly resetPasswordDataGenerator = (): {
