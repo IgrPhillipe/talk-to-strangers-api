@@ -18,6 +18,7 @@ model User {
   country          String
   birthday         DateTime
   verificationCode String?        @map("verification_code")
+  expirationCode   DateTime?      @map("expiration_code")
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   myTalks          Conversation[] @relation("my_talks")

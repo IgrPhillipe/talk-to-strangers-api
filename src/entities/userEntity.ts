@@ -4,7 +4,7 @@ export enum UserGender {
   male = 'M',
   female = 'F',
   other = 'O',
-};
+}
 
 export type UserEntity = {
   id: string;
@@ -16,9 +16,10 @@ export type UserEntity = {
   country: string;
   birthday: Date;
   verificationCode?: string;
+  expirationCode?: Date;
   createdAt: Date;
   updatedAt: Date;
-}
+};
 
 export type UserConversation = {
   id: string;
