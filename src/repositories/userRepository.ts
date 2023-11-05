@@ -8,11 +8,12 @@ type BasicConversation = { id: string; createdAt: Date; updatedAt: Date }
 
 class UserRepository {
   toDomain(data: User): UserEntity {
-    const { verificationCode, gender, ...userProps } = data;
+    const { verificationCode, expirationCode, gender, ...userProps } = data;
 
     const user: UserEntity = {
       ...userProps,
       ...(verificationCode ? { verificationCode } : {}),
+      ...(expirationCode ? { expirationCode } : {}),
       gender: data.gender as UserGender,
     };
 
@@ -23,7 +24,7 @@ class UserRepository {
     myTalks: Array<BasicConversation & { otherUser: User }>;
     talksWithMe: Array<BasicConversation & { user: User }>;
   }): UserEntityWithRelations {
-    const { verificationCode, gender, myTalks, talksWithMe, ...userProps } = data;
+    const { verificationCode, expirationCode, gender, myTalks, talksWithMe, ...userProps } = data;
 
     const myConversations: UserConversation[] = myTalks.map((conversation) => ({
       id: conversation.id,
@@ -42,6 +43,7 @@ class UserRepository {
     const user: UserEntityWithRelations = {
       ...userProps,
       ...(verificationCode ? { verificationCode } : {}),
+      ...(expirationCode ? { expirationCode } : {}),
       gender: data.gender as UserGender,
       conversations: [...myConversations, ...conversationsWithMe],
     };

@@ -1,4 +1,11 @@
 import UserRepository from './userRepository';
+import ConversationRepository from './conversationRepository';
+
 import { setCookie, clearCookies } from './cookieRepository';
 
-export { UserRepository, setCookie, clearCookies };
+export {
+  UserRepository,
+  ConversationRepository,
+  setCookie,
+  clearCookies
+};

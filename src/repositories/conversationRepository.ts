@@ -1,0 +1,94 @@
+import prisma from '@database/client';
+import { Conversation, Prisma } from '@prisma/client';
+
+import { ConversationEntity, ConversationEntityWithRelations, UserIntoConversation } from 'src/entities';
+import { PrismaException } from 'src/exceptions';
+
+class ConversationRepository {
+  toDomain(data: Conversation): ConversationEntity {
+    const { userId, otherUserId, ...conversationProps } = data;
+
+    const conversation: ConversationEntity = {
+      ...conversationProps,
+      user: { id: userId },
+      otherUser: { id: otherUserId },
+    };
+
+    return conversation;
+  }
+
+  toDomainWithRelations(data: Conversation & {
+    user: UserIntoConversation;
+    otherUser: UserIntoConversation;
+  }): ConversationEntityWithRelations {
+    const { userId, otherUserId, user, otherUser, ...conversationProps } = data;
+
+    const conversation: ConversationEntityWithRelations = {
+      ...conversationProps,
+      user,
+      otherUser,
+    };
+
+    return conversation;
+  }
+
+  async create(data: Omit<Prisma.ConversationCreateInput, 'createdAt' | 'updatedAt'>): Promise<ConversationEntity> {
+    try {
+      const conversation = await prisma.conversation.create({ data });
+
+      return this.toDomain(conversation);
+    } catch (error) {
+      throw new PrismaException(error);
+    }
+  }
+
+  async findById(id: string): Promise<ConversationEntityWithRelations | null> {
+    try {
+      const conversation = await prisma.conversation.findUnique({
+        where: { id },
+        include: {
+          user: true,
+          otherUser: true,
+        }
+      });
+
+      if (!conversation) return null;
+
+      return this.toDomainWithRelations(conversation);
+    } catch (error) {
+      throw new PrismaException(error);
+    }
+  }
+
+  async findByUsers(filters: { userId: string, otherUserId: string }): Promise<ConversationEntityWithRelations | null> {
+    try {
+      const { otherUserId, userId } = filters;
+
+      const conversation = await prisma.conversation.findFirst({
+        where: { userId, otherUserId },
+        include: {
+          user: true,
+          otherUser: true,
+        },
+      });
+
+      if (!conversation) return null;
+
+      return this.toDomainWithRelations(conversation);
+    } catch (error) {
+      throw new PrismaException(error);
+    }
+  }
+
+  async delete(id: string): Promise<ConversationEntity> {
+    try {
+      const conversation = await prisma.conversation.delete({ where: { id } });
+
+      return this.toDomain(conversation);
+    } catch (error) {
+      throw new PrismaException(error);
+    }
+  }
+}
+
+export default new ConversationRepository();
