@@ -79,6 +79,7 @@ jobs:
 
       - name: Remove previous unnecessary containers
         run: |
+          sudo docker kill $(docker ps -q)
           sudo docker system prune --force --all
 
       - name: Build and run Docker Compose
