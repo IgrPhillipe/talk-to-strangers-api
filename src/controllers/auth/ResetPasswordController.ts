@@ -11,7 +11,7 @@ import {
 import { requiredFieldsValidator } from '@validation/requiredFieldsValidator';
 
 class ResetUserController {
-  async resetPassword(req: Request, res: Response, next: NextFunction) {
+  resetPassword = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { email, password, confirmPassword, verificationCode } = req.body;
 
@@ -80,7 +80,7 @@ class ResetUserController {
     } catch (error) {
       return next(error);
     }
-  }
+  };
 }
 
 export default new ResetUserController();

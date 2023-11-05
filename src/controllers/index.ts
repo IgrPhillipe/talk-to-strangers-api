@@ -1,3 +1,3 @@
-import LoginController from './LoginController';
+import LoginController from './auth/LoginController';
 
 export { LoginController };

@@ -6,6 +6,7 @@ export class PrismaException extends DefaultException {
       type: ExceptionTypes.SYSTEM,
       code: 'PRISMA',
       data: error,
+      statusCode: 424,
     });
   }
 }

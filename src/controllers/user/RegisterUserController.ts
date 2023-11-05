@@ -13,7 +13,7 @@ import {
 const EIGHTEEN_YEARS_IN_MILLISECONDS = 18 * 365 * 24 * 60 * 60 * 1000;
 
 class RegisterUserController {
-  async register(req: Request, res: Response, next: NextFunction) {
+  register = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const {
         email,
@@ -78,7 +78,7 @@ class RegisterUserController {
     } catch (error) {
       return next(error);
     }
-  }
+  };
 }
 
 export default new RegisterUserController();

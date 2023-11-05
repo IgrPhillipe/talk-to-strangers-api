@@ -3,7 +3,7 @@ import userRepository from '@repositories/userRepository';
 import { EntityNotFoundException } from 'src/exceptions';
 
 class GetUserController {
-  async getUser(req: Request, res: Response, next: NextFunction) {
+  getUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { id } = res.locals.jwtPayload;
 
@@ -28,7 +28,7 @@ class GetUserController {
     } catch (error) {
       return next(error);
     }
-  }
+  };
 }
 
 export default new GetUserController();
