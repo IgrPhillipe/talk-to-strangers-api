@@ -1,24 +1,30 @@
 import http from 'http';
 import { Server } from 'socket.io';
 import { SocketException } from 'src/exceptions/socketException';
+import { addAvailableEvents } from './socket-listener';
 
 class SocketServer {
   private client: null | Server = null;
 
-  create(server: http.Server, options: any): Server {
+  create(server: http.Server): Server {
     if (this.client !== null) {
       return this.client;
     }
 
-    const socketClient = new Server(server, options);
+    const socketClient = new Server(server, {
+      cors: {
+        origin: '*',
+      },
+    });
 
     socketClient.on('connection', (client) => {
-      console.log({
-        message: `Client connected id: ${client.id}`
-      });
+      console.log(`🔌 Socket client connected: ${client.id}`);
+      addAvailableEvents(client);
     });
 
     this.client = socketClient;
+
+    console.log(`💡 Socket server is running`);
 
     return this.client;
   }

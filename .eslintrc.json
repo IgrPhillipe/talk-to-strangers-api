@@ -57,6 +57,7 @@
         ]
       }
     ],
+    "no-useless-constructor": "off",
     "object-curly-newline": "off",
     "implicit-arrow-linebreak": "off"
   }

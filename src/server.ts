@@ -1,13 +1,13 @@
 import 'dotenv/config';
 
-import { Server as SocketServer } from 'socket.io';
-
 import { createClient } from 'redis';
 import { createAdapter } from '@socket.io/redis-adapter';
 import server from './app';
 
 import './env';
 import './database';
+import { SocketEventEmitterService, socketInstance } from './services/socket';
+import { userPubSubEvents } from './services/socket/pubsub';
 
 server.listen(process.env.SERVER_PORT, () => {
   console.log(
@@ -15,11 +15,7 @@ server.listen(process.env.SERVER_PORT, () => {
   );
 });
 
-const io = new SocketServer(server, {
-  cors: {
-    origin: '*',
-  },
-});
+const io = socketInstance.create(server);
 
 export const pubClient = createClient({ url: process.env.REDIS_HOST });
 export const subClient = pubClient.duplicate();
@@ -28,3 +24,7 @@ Promise.all([pubClient.connect(), subClient.connect()]).then(() => {
   io.adapter(createAdapter(pubClient, subClient));
   io.listen(3000);
 });
+
+export const socketEventEmitterService = new SocketEventEmitterService();
+
+userPubSubEvents();
