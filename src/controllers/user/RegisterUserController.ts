@@ -3,13 +3,13 @@ import bcryptjs from 'bcryptjs';
 
 import userRepository from '@repositories/userRepository';
 import { requiredFieldsValidator } from 'src/validation';
+
 import {
   AlreadyRegisteredException,
   DefaultException,
   ExceptionTypes,
   InvalidCredentialsException,
 } from 'src/exceptions';
-import { TalkRegisterUserService } from 'src/services/talkjs';
 
 const EIGHTEEN_YEARS_IN_MILLISECONDS = 18 * 365 * 24 * 60 * 60 * 1000;
 
@@ -38,9 +38,9 @@ class RegisterUserController {
         country,
       });
 
-      const user = await userRepository.findByEmail(email);
+      const userExists = await userRepository.findByEmail(email);
 
-      if (user)
+      if (userExists)
         throw new AlreadyRegisteredException({
           field: 'email',
           message: 'Email already registered',
@@ -61,7 +61,7 @@ class RegisterUserController {
 
       const hashedPassword = await bcryptjs.hash(password, 10);
 
-      const userCreated = await userRepository.create({
+      const user = await userRepository.create({
         email,
         password: hashedPassword,
         firstName,
@@ -71,10 +71,9 @@ class RegisterUserController {
         gender,
       });
 
-      await TalkRegisterUserService.registerUserAtTalkJs(userCreated);
-
       res.locals = {
         status: 201,
+        data: user,
       };
 
       return next();

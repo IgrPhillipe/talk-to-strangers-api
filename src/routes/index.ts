@@ -2,11 +2,13 @@ import { Router } from 'express';
 
 import AuthRouter from './AuthRoutes';
 import UserRouter from './UserRoutes';
+import ConversationRouter from './ConversationRoutes';
 
 const router = Router();
 
 router.use(AuthRouter);
 router.use(UserRouter);
+router.use(ConversationRouter);
 
 router.route('/').get((req, res) => {
   res.send('ok');

@@ -30,13 +30,14 @@ class StartConversationController {
         });
       }
 
-      const isConversationAlreadyStarted = await conversationRepository.findByUsers({
-        userId,
-        otherUserId,
-      });
+      const isConversationAlreadyStarted =
+        await conversationRepository.findByUsers({
+          userId,
+          otherUserId,
+        });
 
       if (isConversationAlreadyStarted) {
-        await TalkStartConversationService.registerUserAtTalkJs(isConversationAlreadyStarted);
+        await TalkStartConversationService.registerUserAtTalkJs();
 
         res.locals = {
           status: 201,
@@ -48,30 +49,12 @@ class StartConversationController {
         return next();
       }
 
-      const isConversationStartedInverse = await conversationRepository.findByUsers({
-        userId: otherUserId,
-        otherUserId: userId,
-      });
-
-      if (isConversationStartedInverse) {
-        await TalkStartConversationService.registerUserAtTalkJs(isConversationStartedInverse);
-
-        res.locals = {
-          status: 201,
-          data: {
-            conversation: isConversationStartedInverse,
-          },
-        };
-
-        return next();
-      }
-
       const conversation = await conversationRepository.create({
         user: { connect: { id: userId } },
         otherUser: { connect: { id: otherUserId } },
       });
 
-      await TalkStartConversationService.registerUserAtTalkJs(conversation);
+      await TalkStartConversationService.registerUserAtTalkJs();
 
       res.locals = {
         status: 201,

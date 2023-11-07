@@ -23,6 +23,9 @@ export const userEventListeners = (socketClient: Socket) => {
 
   socketClient.on(UserChannelsListener.join_room, (data) => {
     const { userId } = data;
+
+    console.log('User joined room', userId);
+
     socketClient.join(userId);
   });
 };

@@ -18,7 +18,6 @@ class SocketServer {
     });
 
     socketClient.on('connection', (client) => {
-      console.log(`🔌 Socket client connected: ${client.id}`);
       addAvailableEvents(client);
     });
 

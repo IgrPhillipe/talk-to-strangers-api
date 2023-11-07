@@ -1,7 +1,11 @@
 import prisma from '@database/client';
 import { Conversation, Prisma } from '@prisma/client';
 
-import { ConversationEntity, ConversationEntityWithRelations, UserIntoConversation } from 'src/entities';
+import {
+  ConversationEntity,
+  ConversationEntityWithRelations,
+  UserIntoConversation,
+} from 'src/entities';
 import { PrismaException } from 'src/exceptions';
 
 class ConversationRepository {
@@ -17,10 +21,12 @@ class ConversationRepository {
     return conversation;
   }
 
-  toDomainWithRelations(data: Conversation & {
-    user: UserIntoConversation;
-    otherUser: UserIntoConversation;
-  }): ConversationEntityWithRelations {
+  toDomainWithRelations(
+    data: Conversation & {
+      user: UserIntoConversation;
+      otherUser: UserIntoConversation;
+    },
+  ): ConversationEntityWithRelations {
     const { userId, otherUserId, user, otherUser, ...conversationProps } = data;
 
     const conversation: ConversationEntityWithRelations = {
@@ -32,7 +38,9 @@ class ConversationRepository {
     return conversation;
   }
 
-  async create(data: Omit<Prisma.ConversationCreateInput, 'createdAt' | 'updatedAt'>): Promise<ConversationEntity> {
+  async create(
+    data: Omit<Prisma.ConversationCreateInput, 'createdAt' | 'updatedAt'>,
+  ): Promise<ConversationEntity> {
     try {
       const conversation = await prisma.conversation.create({ data });
 
@@ -49,7 +57,7 @@ class ConversationRepository {
         include: {
           user: true,
           otherUser: true,
-        }
+        },
       });
 
       if (!conversation) return null;
@@ -60,12 +68,20 @@ class ConversationRepository {
     }
   }
 
-  async findByUsers(filters: { userId: string, otherUserId: string }): Promise<ConversationEntityWithRelations | null> {
+  async findByUsers(filters: {
+    userId: string;
+    otherUserId: string;
+  }): Promise<ConversationEntityWithRelations | null> {
     try {
       const { otherUserId, userId } = filters;
 
       const conversation = await prisma.conversation.findFirst({
-        where: { userId, otherUserId },
+        where: {
+          OR: [
+            { userId, otherUserId },
+            { userId: otherUserId, otherUserId: userId },
+          ],
+        },
         include: {
           user: true,
           otherUser: true,
