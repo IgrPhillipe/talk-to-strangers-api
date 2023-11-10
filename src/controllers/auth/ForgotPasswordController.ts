@@ -7,6 +7,7 @@ import {
   AvailableLanguages,
   getForgotPasswordTemplate,
 } from 'src/helpers/templates';
+import { EntityNotFoundException } from 'src/exceptions';
 
 class ForgotPasswordController {
   private readonly resetPasswordDataGenerator = (): {
@@ -31,8 +32,10 @@ class ForgotPasswordController {
       const user = await userRepository.findByEmail(email);
 
       if (!user) {
-        res.locals = { status: 204 };
-        return next();
+        throw new EntityNotFoundException({
+          field: 'user',
+          message: 'User not found',
+        });
       }
 
       const { verificationCode, expirationCode } =
