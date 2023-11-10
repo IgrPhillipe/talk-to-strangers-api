@@ -10,25 +10,25 @@ import {
   ExceptionTypes,
   InvalidCredentialsException,
 } from 'src/exceptions';
-import { sendEmail } from 'src/services';
-import { getVerifyEmailTemplate } from 'src/helpers/templates/verifyEmailTemplate';
-import { AvailableLanguages } from 'src/helpers/templates';
+// import { sendEmail } from 'src/services';
+// import { getVerifyEmailTemplate } from 'src/helpers/templates/verifyEmailTemplate';
+// import { AvailableLanguages } from 'src/helpers/templates';
 
 const EIGHTEEN_YEARS_IN_MILLISECONDS = 18 * 365 * 24 * 60 * 60 * 1000;
 
 class RegisterUserController {
-  private readonly verificationCodeGenerator = (): {
-    verificationCode: string;
-    expirationCode: Date;
-  } => {
-    const currTime = new Date();
-    currTime.setHours(currTime.getHours() + 1);
+  // private readonly verificationCodeGenerator = (): {
+  //   verificationCode: string;
+  //   expirationCode: Date;
+  // } => {
+  //   const currTime = new Date();
+  //   currTime.setHours(currTime.getHours() + 1);
 
-    return {
-      verificationCode: String(Math.floor(100000 + Math.random() * 900000)),
-      expirationCode: currTime,
-    };
-  };
+  //   return {
+  //     verificationCode: String(Math.floor(100000 + Math.random() * 900000)),
+  //     expirationCode: currTime,
+  //   };
+  // };
 
   register = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -76,8 +76,8 @@ class RegisterUserController {
       if (password !== confirmPassword) throw new InvalidCredentialsException();
 
       const hashedPassword = await bcryptjs.hash(password, 10);
-      const { verificationCode, expirationCode } =
-        this.verificationCodeGenerator();
+      // const { verificationCode, expirationCode } =
+      //   this.verificationCodeGenerator();
 
       const user = await userRepository.create({
         email,
@@ -87,26 +87,26 @@ class RegisterUserController {
         birthday,
         country,
         gender,
-        verificationCode,
-        expirationCode,
-        isVerified: false,
+        // verificationCode,
+        // expirationCode,
+        isVerified: true,
       });
 
-      const isBrazilian = user.country === 'Brasil';
+      // const isBrazilian = user.country === 'Brazil';
 
-      const htmlTemplate = getVerifyEmailTemplate({
-        verificationCode,
-        expirationCode,
-        language: isBrazilian ? AvailableLanguages.PT : AvailableLanguages.EN,
-      });
+      // const htmlTemplate = getVerifyEmailTemplate({
+      //   verificationCode,
+      //   expirationCode,
+      //   language: isBrazilian ? AvailableLanguages.PT : AvailableLanguages.EN,
+      // });
 
-      await sendEmail({
-        emailTo: email,
-        subject: isBrazilian
-          ? 'Talk to Strangers - Verifique seu email'
-          : 'Talk to Strangers - Verify your email',
-        htmlTemplate,
-      });
+      // await sendEmail({
+      //   emailTo: email,
+      //   subject: isBrazilian
+      //     ? 'Talk to Strangers - Verifique seu email'
+      //     : 'Talk to Strangers - Verify your email',
+      //   htmlTemplate,
+      // });
 
       res.locals = {
         status: 201,
