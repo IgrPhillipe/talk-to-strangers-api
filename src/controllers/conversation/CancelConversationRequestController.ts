@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import { requestConversationQueue } from 'src/services/redis';
+import { conversationRequestQueue } from 'src/services/redis';
 import userRepository from '@repositories/userRepository';
 import { EntityNotFoundException } from 'src/exceptions';
 import { requiredFieldsValidator } from '@validation/requiredFieldsValidator';
@@ -20,7 +20,7 @@ class CancelConversationRequestController {
         });
       }
 
-      const queue = await requestConversationQueue.getQueue();
+      const queue = await conversationRequestQueue.getQueue();
 
       if (queue.length) {
         const findUserInQueue = queue.findIndex(
@@ -28,7 +28,7 @@ class CancelConversationRequestController {
         );
 
         if (findUserInQueue !== -1) {
-          await requestConversationQueue.removeUserFromQueue(id);
+          await conversationRequestQueue.removeUserFromQueue(id);
         }
       }
 
