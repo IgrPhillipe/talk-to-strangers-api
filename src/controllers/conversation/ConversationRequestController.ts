@@ -2,9 +2,9 @@ import { NextFunction, Request, Response } from 'express';
 import userRepository from '@repositories/userRepository';
 import { EntityNotFoundException } from 'src/exceptions';
 import { requiredFieldsValidator } from '@validation/requiredFieldsValidator';
-import { requestConversationQueue } from 'src/services/redis';
+import { conversationRequestQueue } from 'src/services/redis';
 
-class RequestConversationController {
+class ConversationRequestController {
   async request(req: Request, res: Response, next: NextFunction) {
     try {
       const { userId } = req.body;
@@ -20,7 +20,19 @@ class RequestConversationController {
         });
       }
 
-      requestConversationQueue.addUserToQueue(user);
+      const queue = await conversationRequestQueue.getQueue();
+
+      const userAlreadyInQueue = queue.find(
+        (userInQueue) => userInQueue.id === userId,
+      );
+
+      if (!userAlreadyInQueue) {
+        await conversationRequestQueue.addUserToQueue({
+          id: user.id,
+          gender: user.gender,
+          email: user.email,
+        });
+      }
 
       res.locals = {
         status: 201,
@@ -36,4 +48,4 @@ class RequestConversationController {
   }
 }
 
-export default new RequestConversationController();
+export default new ConversationRequestController();

@@ -3,7 +3,7 @@ import bcryptjs from 'bcryptjs';
 
 import { TokenService } from 'src/services';
 
-import { InvalidCredentialsException } from 'src/exceptions';
+import { InvalidCredentialsException, DefaultException, ExceptionTypes } from 'src/exceptions';
 import userRepository from '@repositories/userRepository';
 import { requiredFieldsValidator } from 'src/validation';
 
@@ -21,6 +21,14 @@ class LoginController {
       const checkPassword = await bcryptjs.compare(password, user.password);
 
       if (!checkPassword) throw new InvalidCredentialsException();
+
+      if (!user.isVerified)
+        throw new DefaultException({
+          code: 'EMAIL_NOT_VERIFIED',
+          type: ExceptionTypes.USER,
+          message: 'Email not verified',
+          statusCode: 400,
+        });
 
       const tokenService = new TokenService();
 

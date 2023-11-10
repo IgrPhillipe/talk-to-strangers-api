@@ -2,7 +2,9 @@ import { Router } from 'express';
 import {
   GetUserController,
   RegisterUserController,
+  ResendVerifyEmailController,
   StartConversationController,
+  VerifyUserController,
 } from '@controllers/user';
 import auth from '@middlewares/auth';
 
@@ -13,5 +15,9 @@ UserRouter.route('/user/register').post(RegisterUserController.register);
 UserRouter.route('/user/start-conversation').post(
   StartConversationController.start,
 );
+UserRouter.route('/user/resend-verify').post(
+  ResendVerifyEmailController.resend,
+);
+UserRouter.route('/user/verify').post(VerifyUserController.verify);
 
 export default UserRouter;

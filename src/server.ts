@@ -12,9 +12,7 @@ import { userPubSubEvents } from './services/socket/pubsub';
 import { triggerConversationQueue } from './services/triggerConversationQueue';
 
 server.listen(process.env.SERVER_PORT, () => {
-  console.log(
-    `🚀 Server running at http://localhost:${process.env.SERVER_PORT}`,
-  );
+  console.log(`🚀 Server running at ${process.env.SERVER_PORT}`);
 });
 
 const io = socketInstance.create(server);

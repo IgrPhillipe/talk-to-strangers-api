@@ -43,7 +43,7 @@ class ForgotPasswordController {
         expirationCode,
       });
 
-      const isBrazilian = user.country === 'Brasil';
+      const isBrazilian = user.country === 'Brazil';
 
       const htmlTemplate = getForgotPasswordTemplate({
         expirationCode,
@@ -53,7 +53,9 @@ class ForgotPasswordController {
 
       await sendEmail({
         emailTo: email,
-        subject: isBrazilian ? 'Recuperar Senha' : 'Reset Password',
+        subject: isBrazilian
+          ? 'Talk to Strangers - Recuperar Senha'
+          : 'Talk to Strangers - Reset Password',
         htmlTemplate,
       });
 

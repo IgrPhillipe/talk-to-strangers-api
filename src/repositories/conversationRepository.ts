@@ -50,6 +50,27 @@ class ConversationRepository {
     }
   }
 
+  async findAll(): Promise<ConversationEntityWithRelations[] | null> {
+    try {
+      const conversations = await prisma.conversation.findMany({
+        include: {
+          user: true,
+          otherUser: true,
+        },
+      });
+
+      if (!conversations) return null;
+
+      const allConversations = conversations.map((conversation) =>
+        this.toDomainWithRelations(conversation),
+      );
+
+      return allConversations;
+    } catch (error) {
+      throw new PrismaException(error);
+    }
+  }
+
   async findById(id: string): Promise<ConversationEntityWithRelations | null> {
     try {
       const conversation = await prisma.conversation.findUnique({

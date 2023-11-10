@@ -1,6 +1,14 @@
-import { Resend } from 'resend';
+import { createTransport } from 'nodemailer';
 
-const resend = new Resend(process.env.RESEND_API_KEY as string);
+const smtpTransport = createTransport({
+  host: 'smtp.gmail.com',
+  port: 587,
+  secure: false,
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_APP_PASSWORD,
+  },
+});
 
 export const sendEmail = async (data: {
   emailTo: string;
@@ -9,8 +17,8 @@ export const sendEmail = async (data: {
 }) => {
   const { emailTo, subject, htmlTemplate } = data;
 
-  await resend.emails.send({
-    from: 'onboarding@resend.dev',
+  await smtpTransport.sendMail({
+    from: process.env.EMAIL_USER,
     to: emailTo,
     subject,
     html: htmlTemplate,

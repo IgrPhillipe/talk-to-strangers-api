@@ -1,4 +1,13 @@
-import RequestConversationController from './RequestConversationController';
-import ReleaseConversationController from './ReleaseConversationController';
+import ConversationRequestController from './ConversationRequestController';
+import ReadyToChatController from './ReadyToChatController';
+import CancelConversationRequestController from './CancelConversationRequestController';
+import ReadAllConversationsController from './ReadAllConversationsController';
+import DeleteConversationController from './DeleteConversationController';
 
-export { RequestConversationController, ReleaseConversationController };
+export {
+  ConversationRequestController,
+  ReadyToChatController,
+  CancelConversationRequestController,
+  ReadAllConversationsController,
+  DeleteConversationController,
+};

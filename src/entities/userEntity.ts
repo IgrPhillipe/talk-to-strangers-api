@@ -20,6 +20,7 @@ export type UserEntity = {
   isAtTalk: boolean;
   createdAt: Date;
   updatedAt: Date;
+  isVerified: boolean;
 };
 
 export type UserConversation = {
