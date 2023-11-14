@@ -1,10 +1,19 @@
 import { Router } from 'express';
-import GetAllGroupsController from '@controllers/group/GetAllGroupsController';
-import GetGroupController from '@controllers/group/GetGroupController';
+import {
+  GetAllGroupsController,
+  GetGroupController,
+  CreateGroupController,
+  EnterGroupController,
+} from '@controllers/group';
+import auth from '@middlewares/auth';
 
 const GroupRouter = Router();
 
-GroupRouter.route('/group').get(GetAllGroupsController.get);
+GroupRouter.route('/group').get([auth], GetAllGroupsController.get);
+
+GroupRouter.route('/group').post(CreateGroupController.create);
+
+GroupRouter.route('/group/:id').post([auth], EnterGroupController.enter);
 
 GroupRouter.route('/group/:id').get(GetGroupController.get);
 

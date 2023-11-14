@@ -1,7 +1,7 @@
 export type GroupEntity = {
   id: string;
   name: string;
-  continent: string;
+  guests: number;
   createdAt: Date;
   updatedAt: Date;
 };

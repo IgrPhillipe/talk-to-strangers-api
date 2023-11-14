@@ -28,8 +28,8 @@ Promise.all([pubClient.connect(), subClient.connect()]).then(() => {
   io.listen(3000);
 });
 
-cron.schedule('*/5 * * * * *', () => triggerConversationQueue());
-cron.schedule('*/1 * * * * *', () => triggerAdminMessagesQueue());
+// cron.schedule('*/5 * * * * *', () => triggerConversationQueue());
+// cron.schedule('*/1 * * * * *', () => triggerAdminMessagesQueue());
 
 export const socketEventEmitterService = new SocketEventEmitterService();
 

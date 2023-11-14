@@ -2,7 +2,7 @@ import prisma from '@database/client';
 import { Group, Prisma } from '@prisma/client';
 
 import { GroupEntity } from 'src/entities';
-import { PrismaException } from 'src/exceptions';
+import { FullGroupPrismaException, PrismaException } from 'src/exceptions';
 
 class GroupRepository {
   async create(
@@ -43,16 +43,10 @@ class GroupRepository {
     }
   }
 
-  async findByContinent(filters: {
-    continent: string;
-  }): Promise<GroupEntity[] | null> {
+  async findByNames(names: string[]): Promise<GroupEntity[] | null> {
     try {
-      const { continent } = filters;
-
       const groups = await prisma.group.findMany({
-        where: {
-          continent,
-        },
+        where: { name: { in: names } },
       });
 
       if (!groups) return null;
@@ -60,6 +54,24 @@ class GroupRepository {
       return groups;
     } catch (error) {
       throw new PrismaException(error);
+    }
+  }
+
+  async update(
+    id: string,
+    data: { guests: number },
+  ): Promise<GroupEntity | null> {
+    try {
+      const group = await prisma.group.update({
+        where: { id },
+        data,
+      });
+
+      if (!group) return null;
+
+      return group;
+    } catch (error) {
+      throw new FullGroupPrismaException();
     }
   }
 }

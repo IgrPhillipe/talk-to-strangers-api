@@ -66,6 +66,7 @@ class LoginController {
 
       return next();
     } catch (error) {
+      console.log(error);
       return next(error);
     }
   };

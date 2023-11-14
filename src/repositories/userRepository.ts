@@ -87,7 +87,6 @@ class UserRepository {
       const user = await prisma.user.findUnique({
         where: { id },
         include: {
-          group: true,
           myTalks: {
             select: {
               id: true,
@@ -120,7 +119,6 @@ class UserRepository {
       const user = await prisma.user.findFirst({
         where: { email },
         include: {
-          group: true,
           myTalks: {
             select: {
               id: true,
