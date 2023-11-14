@@ -3,9 +3,14 @@ import bcryptjs from 'bcryptjs';
 
 import { TokenService } from 'src/services';
 
-import { InvalidCredentialsException, DefaultException, ExceptionTypes } from 'src/exceptions';
+import {
+  InvalidCredentialsException,
+  DefaultException,
+  ExceptionTypes,
+} from 'src/exceptions';
 import userRepository from '@repositories/userRepository';
 import { requiredFieldsValidator } from 'src/validation';
+import conversationRepository from '@repositories/conversationRepository';
 
 class LoginController {
   login = async (req: Request, res: Response, next: NextFunction) => {
@@ -17,6 +22,11 @@ class LoginController {
       const user = await userRepository.findByEmail(email);
 
       if (!user) throw new InvalidCredentialsException();
+
+      const adminConversation = await conversationRepository.findByUsers({
+        otherUserId: process.env.ADMIN_ID as string,
+        userId: user.id,
+      });
 
       const checkPassword = await bcryptjs.compare(password, user.password);
 
@@ -45,7 +55,11 @@ class LoginController {
       res.locals = {
         status: 200,
         data: {
-          user: userDTO,
+          user: {
+            ...userDTO,
+            isAdmin: user.id === process.env.ADMIN_ID,
+            adminConversationId: adminConversation?.id,
+          },
           accessToken,
         },
       };

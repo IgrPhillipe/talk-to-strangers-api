@@ -117,9 +117,52 @@ class ConversationRepository {
     }
   }
 
+  async findAllAdminConversations(): Promise<
+    ConversationEntityWithRelations[] | null
+  > {
+    try {
+      const conversations = await prisma.conversation.findMany({
+        where: {
+          otherUserId: process.env.ADMIN_ID as string,
+          isVerified: true,
+        },
+        include: {
+          user: true,
+          otherUser: true,
+        },
+      });
+
+      if (!conversations) return null;
+
+      const allConversations = conversations.map((conversation) =>
+        this.toDomainWithRelations(conversation),
+      );
+
+      return allConversations;
+    } catch (error) {
+      throw new PrismaException(error);
+    }
+  }
+
   async delete(id: string): Promise<ConversationEntity> {
     try {
       const conversation = await prisma.conversation.delete({ where: { id } });
+
+      return this.toDomain(conversation);
+    } catch (error) {
+      throw new PrismaException(error);
+    }
+  }
+
+  async update(
+    id: string,
+    params: { isVerified: boolean },
+  ): Promise<ConversationEntity> {
+    try {
+      const conversation = await prisma.conversation.update({
+        where: { id },
+        data: params,
+      });
 
       return this.toDomain(conversation);
     } catch (error) {

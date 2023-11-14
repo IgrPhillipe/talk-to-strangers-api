@@ -5,26 +5,43 @@ import {
   ReadyToChatController,
   CancelConversationRequestController,
   ReadAllConversationsController,
+  SendAdminMessagesController,
+  AddAdminMessagesToQueueController,
+  UpdateConversationController,
 } from '@controllers/conversation';
 
-const UserRouter = Router();
+const ConversationRouter = Router();
 
-UserRouter.route('/conversation/request').post(
+ConversationRouter.route('/conversation/request').post(
   ConversationRequestController.request,
 );
 
-UserRouter.route('/conversation/cancel-request/:id').post(
+ConversationRouter.route('/conversation/cancel-request/:id').post(
   CancelConversationRequestController.cancel,
 );
 
-UserRouter.route('/conversation/trigger-queue').get(
+ConversationRouter.route('/conversation/trigger-conversations-queue').get(
   ReadyToChatController.readyToChat,
 );
 
-UserRouter.route('/conversation').get(ReadAllConversationsController.readAll);
+ConversationRouter.route('/conversation/send-message').post(
+  AddAdminMessagesToQueueController.add,
+);
 
-UserRouter.route('/conversation/:id').delete(
+ConversationRouter.route('/conversation/trigger-admin-messages-queue').get(
+  SendAdminMessagesController.send,
+);
+
+ConversationRouter.route('/conversation').get(
+  ReadAllConversationsController.readAll,
+);
+
+ConversationRouter.route('/conversation/:id').delete(
   DeleteConversationController.delete,
 );
 
-export default UserRouter;
+ConversationRouter.route('/conversation/:id').patch(
+  UpdateConversationController.update,
+);
+
+export default ConversationRouter;

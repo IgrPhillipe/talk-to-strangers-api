@@ -93,8 +93,8 @@ class ReadyToChatController {
                 this.emitConversation(conversationId, otherUserId, nextUserId);
 
                 await Promise.all([
-                  conversationRequestQueue.removeUserFromQueue(userId),
-                  conversationRequestQueue.removeUserFromQueue(otherUserId),
+                  conversationRequestQueue.removeFromQueue(userId),
+                  conversationRequestQueue.removeFromQueue(otherUserId),
                 ]);
               }
 
@@ -113,15 +113,23 @@ class ReadyToChatController {
             this.emitConversation(conversationId, otherUserId, userId);
 
             await Promise.all([
-              conversationRequestQueue.removeUserFromQueue(userId),
-              conversationRequestQueue.removeUserFromQueue(otherUserId),
+              conversationRequestQueue.removeFromQueue(userId),
+              conversationRequestQueue.removeFromQueue(otherUserId),
             ]);
           }
         });
+
+        res.locals = {
+          status: 200,
+          data: {},
+        };
+
+        return next();
       }
 
       res.locals = {
-        status: 200,
+        status: 204,
+        data: {},
       };
 
       return next();

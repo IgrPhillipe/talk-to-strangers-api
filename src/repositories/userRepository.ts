@@ -1,10 +1,15 @@
 import prisma from '@database/client';
 import { Prisma, User } from '@prisma/client';
 
-import { UserConversation, UserEntity, UserEntityWithRelations, UserGender } from 'src/entities';
+import {
+  UserConversation,
+  UserEntity,
+  UserEntityWithRelations,
+  UserGender,
+} from 'src/entities';
 import { PrismaException } from 'src/exceptions';
 
-type BasicConversation = { id: string; createdAt: Date; updatedAt: Date }
+type BasicConversation = { id: string; createdAt: Date; updatedAt: Date };
 
 class UserRepository {
   toDomain(data: User): UserEntity {
@@ -20,11 +25,20 @@ class UserRepository {
     return user;
   }
 
-  toDomainWithRelations(data: User & {
-    myTalks: Array<BasicConversation & { otherUser: User }>;
-    talksWithMe: Array<BasicConversation & { user: User }>;
-  }): UserEntityWithRelations {
-    const { verificationCode, expirationCode, gender, myTalks, talksWithMe, ...userProps } = data;
+  toDomainWithRelations(
+    data: User & {
+      myTalks: Array<BasicConversation & { otherUser: User }>;
+      talksWithMe: Array<BasicConversation & { user: User }>;
+    },
+  ): UserEntityWithRelations {
+    const {
+      verificationCode,
+      expirationCode,
+      gender,
+      myTalks,
+      talksWithMe,
+      ...userProps
+    } = data;
 
     const myConversations: UserConversation[] = myTalks.map((conversation) => ({
       id: conversation.id,
@@ -33,12 +47,14 @@ class UserRepository {
       user: this.toDomain(conversation.otherUser),
     }));
 
-    const conversationsWithMe: UserConversation[] = talksWithMe.map((conversation) => ({
-      id: conversation.id,
-      createdAt: conversation.createdAt,
-      updatedAt: conversation.updatedAt,
-      user: this.toDomain(conversation.user),
-    }));
+    const conversationsWithMe: UserConversation[] = talksWithMe.map(
+      (conversation) => ({
+        id: conversation.id,
+        createdAt: conversation.createdAt,
+        updatedAt: conversation.updatedAt,
+        user: this.toDomain(conversation.user),
+      }),
+    );
 
     const user: UserEntityWithRelations = {
       ...userProps,
@@ -51,10 +67,12 @@ class UserRepository {
     return user;
   }
 
-  async create(data: Omit<
-    Prisma.UserCreateInput,
-    'myTalks' | 'talksWithMe' | 'createdAt' | 'updatedAt' | 'isAtTalk'
-  >): Promise<UserEntity> {
+  async create(
+    data: Omit<
+      Prisma.UserCreateInput,
+      'myTalks' | 'talksWithMe' | 'createdAt' | 'updatedAt' | 'isAtTalk'
+    >,
+  ): Promise<UserEntity> {
     try {
       const user = await prisma.user.create({ data });
 
@@ -69,6 +87,7 @@ class UserRepository {
       const user = await prisma.user.findUnique({
         where: { id },
         include: {
+          group: true,
           myTalks: {
             select: {
               id: true,
@@ -101,6 +120,7 @@ class UserRepository {
       const user = await prisma.user.findFirst({
         where: { email },
         include: {
+          group: true,
           myTalks: {
             select: {
               id: true,
@@ -130,7 +150,10 @@ class UserRepository {
 
   async update(
     id: string,
-    data: Omit<Prisma.UserUpdateInput, 'myTalks' | 'talksWithMe' | 'createdAt' | 'updatedAt'>
+    data: Omit<
+      Prisma.UserUpdateInput,
+      'myTalks' | 'talksWithMe' | 'createdAt' | 'updatedAt'
+    >,
   ): Promise<UserEntity> {
     try {
       const user = await prisma.user.update({ where: { id }, data });
@@ -180,10 +203,20 @@ class UserRepository {
           birthday: { gte: birthday, lte: birthday },
           createdAt: { gte: createdAt, lte: createdAt },
           updatedAt: { gte: updatedAt, lte: updatedAt },
-        }
+        },
       });
 
       return users.map(this.toDomain);
+    } catch (error) {
+      throw new PrismaException(error);
+    }
+  }
+
+  async countByGroup(groupId: string): Promise<number> {
+    try {
+      const users = await prisma.user.count({ where: { groupId } });
+
+      return users;
     } catch (error) {
       throw new PrismaException(error);
     }

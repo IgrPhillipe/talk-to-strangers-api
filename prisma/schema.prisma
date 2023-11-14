@@ -26,8 +26,22 @@ model User {
 
   myTalks     Conversation[] @relation("my_talks")
   talksWithMe Conversation[] @relation("talks_with_me")
+  groupId     String?
+  group       Group?         @relation(fields: [groupId], references: [id])
 
   @@map("user")
+}
+
+model Group {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  name      String
+  continent String
+  users     User[]
+
+  @@map("group")
 }
 
 model Conversation {
@@ -39,6 +53,8 @@ model Conversation {
   user        User   @relation(name: "my_talks", fields: [userId], references: [id])
   otherUserId String @map("other_user_id")
   otherUser   User   @relation(name: "talks_with_me", fields: [otherUserId], references: [id])
+
+  isVerified Boolean @default(false) @map("is_verified")
 
   @@map("conversation")
 }

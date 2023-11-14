@@ -19,15 +19,15 @@ export abstract class DefaultQueue<T extends { id: string }> {
     else this.mainQueue = [];
   };
 
-  public addUserToQueue = async (data: T) => {
+  public addToQueue = async (data: T) => {
     await this.syncQueue();
     this.mainQueue.push(data);
     await pubClient.set(this.queueKey, JSON.stringify(this.mainQueue));
   };
 
-  public removeUserFromQueue = async (id: string) => {
+  public removeFromQueue = async (id: string) => {
     await this.syncQueue();
-    this.mainQueue = this.mainQueue.filter((user) => user.id !== id);
+    this.mainQueue = this.mainQueue.filter((item) => item.id !== id);
     pubClient.set(this.queueKey, JSON.stringify(this.mainQueue));
   };
 }

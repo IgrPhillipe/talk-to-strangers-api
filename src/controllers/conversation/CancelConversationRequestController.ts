@@ -28,7 +28,7 @@ class CancelConversationRequestController {
         );
 
         if (findUserInQueue !== -1) {
-          await conversationRequestQueue.removeUserFromQueue(id);
+          await conversationRequestQueue.removeFromQueue(id);
         }
       }
 

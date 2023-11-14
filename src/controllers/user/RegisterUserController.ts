@@ -13,6 +13,10 @@ import {
 import { sendEmail } from 'src/services';
 import { getVerifyEmailTemplate } from 'src/helpers/templates/verifyEmailTemplate';
 import { AvailableLanguages } from 'src/helpers/templates';
+import conversationRepository from '@repositories/conversationRepository';
+import { randomUUID } from 'crypto';
+import { countries } from 'src/helpers/countries';
+import groupRepository from '@repositories/groupRepository';
 
 const EIGHTEEN_YEARS_IN_MILLISECONDS = 18 * 365 * 24 * 60 * 60 * 1000;
 
@@ -79,6 +83,39 @@ class RegisterUserController {
       const { verificationCode, expirationCode } =
         this.verificationCodeGenerator();
 
+      const userCountry = countries.find((item) => item.value === country);
+
+      let selectedGroup = null;
+
+      if (userCountry) {
+        const { continent } = userCountry;
+
+        const groups = await groupRepository.findByContinent({ continent });
+
+        if (groups?.length) {
+          const lastGroup = groups[groups.length - 1];
+          const groupOccupation = await userRepository.countByGroup(
+            lastGroup.id,
+          );
+
+          if (groupOccupation >= 1) {
+            const newGroup = await groupRepository.create({
+              name: `${continent} ${groups.length + 1}`,
+              continent,
+            });
+
+            selectedGroup = newGroup.id;
+          }
+        } else {
+          const newGroup = await groupRepository.create({
+            name: `${continent} 1`,
+            continent,
+          });
+
+          selectedGroup = newGroup.id;
+        }
+      }
+
       const user = await userRepository.create({
         email,
         password: hashedPassword,
@@ -86,10 +123,18 @@ class RegisterUserController {
         lastName,
         birthday,
         country,
+        group: selectedGroup ? { connect: { id: selectedGroup } } : undefined,
         gender,
         verificationCode,
         expirationCode,
         isVerified: false,
+      });
+
+      const adminConversation = await conversationRepository.create({
+        user: { connect: { id: user.id } },
+        isVerified: false,
+        otherUser: { connect: { id: process.env.ADMIN_ID } },
+        id: randomUUID(),
       });
 
       const isBrazilian = user.country === 'Brazil';
@@ -110,11 +155,12 @@ class RegisterUserController {
 
       res.locals = {
         status: 201,
-        data: user,
+        data: { ...user, adminConversationId: adminConversation.id },
       };
 
       return next();
     } catch (error) {
+      console.log(error);
       return next(error);
     }
   };

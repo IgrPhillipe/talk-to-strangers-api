@@ -27,7 +27,7 @@ class ConversationRequestController {
       );
 
       if (!userAlreadyInQueue) {
-        await conversationRequestQueue.addUserToQueue({
+        await conversationRequestQueue.addToQueue({
           id: user.id,
           gender: user.gender,
           email: user.email,
