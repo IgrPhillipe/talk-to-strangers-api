@@ -98,7 +98,7 @@ class RegisterUserController {
             lastGroup.id,
           );
 
-          if (groupOccupation >= 1) {
+          if (groupOccupation >= 1250) {
             const newGroup = await groupRepository.create({
               name: `${continent} ${groups.length + 1}`,
               continent,
