@@ -4,6 +4,7 @@ import {
   GetGroupController,
   CreateGroupController,
   EnterGroupController,
+  ExitGroupController,
 } from '@controllers/group';
 import { auth } from '@middlewares/index';
 
@@ -15,6 +16,7 @@ GroupRouter.route('/group')
 
 GroupRouter.route('/group/:id')
   .get(auth, GetGroupController.get)
-  .post(auth, EnterGroupController.enter);
+  .post(auth, EnterGroupController.enter)
+  .delete(auth, ExitGroupController.exit);
 
 export default GroupRouter;

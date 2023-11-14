@@ -1,11 +1,10 @@
 import { DefaultException, ExceptionTypes } from './defaultException';
 
 export class FullGroupPrismaException extends DefaultException {
-  constructor() {
+  constructor(code: string) {
     super({
       type: ExceptionTypes.SYSTEM,
-      code: 'GROUP_FULL',
-      message: 'Group is full',
+      code,
       statusCode: 424,
     });
   }

@@ -57,7 +57,7 @@ class GroupRepository {
     }
   }
 
-  async update(
+  async enter(
     id: string,
     data: { guests: number },
   ): Promise<GroupEntity | null> {
@@ -71,7 +71,25 @@ class GroupRepository {
 
       return group;
     } catch (error) {
-      throw new FullGroupPrismaException();
+      throw new FullGroupPrismaException('GROUP_FULL');
+    }
+  }
+
+  async exit(
+    id: string,
+    data: { guests: number },
+  ): Promise<GroupEntity | null> {
+    try {
+      const group = await prisma.group.update({
+        where: { id },
+        data,
+      });
+
+      if (!group) return null;
+
+      return group;
+    } catch (error) {
+      throw new FullGroupPrismaException('GROUP_EMPTY');
     }
   }
 }
