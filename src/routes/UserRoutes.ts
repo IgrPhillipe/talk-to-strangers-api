@@ -10,14 +10,19 @@ import auth from '@middlewares/auth';
 
 const UserRouter = Router();
 
-UserRouter.route('/user/me').get([auth], GetUserController.getUser);
+UserRouter.route('/user/me').get(auth, GetUserController.getUser);
+
 UserRouter.route('/user/register').post(RegisterUserController.register);
+
 UserRouter.route('/user/start-conversation').post(
+  auth,
   StartConversationController.start,
 );
+
+UserRouter.route('/user/verify').post(VerifyUserController.verify);
+
 UserRouter.route('/user/resend-verify').post(
   ResendVerifyEmailController.resend,
 );
-UserRouter.route('/user/verify').post(VerifyUserController.verify);
 
 export default UserRouter;

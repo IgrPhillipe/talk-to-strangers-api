@@ -5,16 +5,16 @@ import {
   CreateGroupController,
   EnterGroupController,
 } from '@controllers/group';
-import auth from '@middlewares/auth';
+import { auth } from '@middlewares/index';
 
 const GroupRouter = Router();
 
-GroupRouter.route('/group').get([auth], GetAllGroupsController.get);
+GroupRouter.route('/group')
+  .get(auth, GetAllGroupsController.get)
+  .post(auth, CreateGroupController.create);
 
-GroupRouter.route('/group').post(CreateGroupController.create);
-
-GroupRouter.route('/group/:id').post([auth], EnterGroupController.enter);
-
-GroupRouter.route('/group/:id').get(GetGroupController.get);
+GroupRouter.route('/group/:id')
+  .get(auth, GetGroupController.get)
+  .post(auth, EnterGroupController.enter);
 
 export default GroupRouter;

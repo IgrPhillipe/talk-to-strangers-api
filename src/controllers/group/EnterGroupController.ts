@@ -7,6 +7,7 @@ import {
   ExceptionTypes,
 } from 'src/exceptions';
 import { countries } from 'src/helpers/countries';
+import { socketEventEmitterService } from 'src/server';
 
 const globalGroup = '#Seekers-GlobalOne';
 const womenGroup = '#Seekers-Women';
@@ -131,13 +132,21 @@ class EnterGroupController {
           statusCode: 400,
         });
 
-      const groups = await groupRepository.update(groupId, {
+      const updatedGroup = await groupRepository.update(groupId, {
         guests: group.guests + 1,
+      });
+
+      socketEventEmitterService.emit({
+        channel: 'groups_total',
+        data: {
+          total: updatedGroup?.guests,
+        },
+        roomName: updatedGroup?.name,
       });
 
       res.locals = {
         status: 201,
-        data: groups,
+        data: updatedGroup,
       };
 
       return next();
