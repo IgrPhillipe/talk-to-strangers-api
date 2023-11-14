@@ -67,7 +67,26 @@ class ReadyToChatController {
         const queue1 = queue.slice(0, halfQueueSize);
         const queue2 = this.shuffleArray(queue.slice(halfQueueSize));
 
-        const shuffledQueue = [...queue1, ...queue2];
+        const { male, femaleAndOther } = queue2.reduce(
+          (acc, item) => {
+            if (item.gender === 'M') {
+              acc.male.push(item);
+            }
+
+            if (['M', 'F'].includes(item.gender)) {
+              acc.femaleAndOther.push(item);
+            }
+
+            return acc;
+          },
+          { male: [] as any[], femaleAndOther: [] as any[] },
+        );
+
+        const shuffledQueue = [
+          ...queue1,
+          ...male,
+          ...this.shuffleArray(femaleAndOther),
+        ];
 
         shuffledQueue.forEach(async (_, index, array) => {
           if (index % 2 === 0 && index + 1 < array.length) {
