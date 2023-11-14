@@ -137,11 +137,10 @@ class EnterGroupController {
       });
 
       socketEventEmitterService.emit({
-        channel: 'groups_total',
+        channel: `group-${groupId}`,
         data: {
           total: updatedGroup?.guests,
         },
-        roomName: updatedGroup?.name,
       });
 
       res.locals = {
