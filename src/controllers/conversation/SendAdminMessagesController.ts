@@ -32,7 +32,6 @@ class AddAdminMessagesToQueueController {
 
             await adminMessagesQueue.removeFromQueue(id);
           } catch (error) {
-            console.log(error?.response?.data);
             console.log(`Error sending message to TalkJS:${id}`);
           }
         });
