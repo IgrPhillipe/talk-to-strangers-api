@@ -132,7 +132,7 @@ class EnterGroupController {
           statusCode: 400,
         });
 
-      const updatedGroup = await groupRepository.update(groupId, {
+      const updatedGroup = await groupRepository.enter(groupId, {
         guests: group.guests + 1,
       });
 
