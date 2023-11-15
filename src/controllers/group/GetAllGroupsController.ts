@@ -112,6 +112,7 @@ class GetAllGroupsController {
         }
       }
 
+      console.log(userGroups);
       const groups = await groupRepository.findByNames(userGroups);
 
       res.locals = {
@@ -121,6 +122,7 @@ class GetAllGroupsController {
 
       return next();
     } catch (error) {
+      console.log(error);
       return next(error);
     }
   }
