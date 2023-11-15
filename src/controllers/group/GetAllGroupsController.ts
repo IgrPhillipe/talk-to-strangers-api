@@ -4,7 +4,11 @@ import userRepository from '@repositories/userRepository';
 import { EntityNotFoundException } from 'src/exceptions';
 import { countries } from 'src/helpers/countries';
 
-const globalGroup = '#Seekers-GlobalOne';
+const globalGroup = [
+  '#Seekers-GlobalOne',
+  '#Seekers-GlobalTwo',
+  '#Seekers-GlobalThree',
+];
 const womenGroup = '#Seekers-Women';
 
 const africaGroups = [
@@ -67,7 +71,7 @@ class GetAllGroupsController {
         });
       }
 
-      const userGroups = [globalGroup];
+      const userGroups = [...globalGroup];
 
       if (user.id === '48325511-6012-4862-9d98-90d4b822de18') {
         userGroups.push(womenGroup);
@@ -112,7 +116,6 @@ class GetAllGroupsController {
         }
       }
 
-      console.log(userGroups);
       const groups = await groupRepository.findByNames(userGroups);
 
       res.locals = {
