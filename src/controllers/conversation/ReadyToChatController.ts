@@ -3,7 +3,7 @@
 /* eslint-disable no-plusplus */
 import { NextFunction, Request, Response } from 'express';
 import { conversationRequestQueue } from 'src/services/redis';
-import { socketEventEmitterService } from 'src/server';
+import { socketEventEmitterService, pubClient } from 'src/server';
 import { randomUUID } from 'crypto';
 import { UserEntity } from 'src/entities';
 import conversationRepository from '@repositories/conversationRepository';
@@ -42,6 +42,11 @@ class ReadyToChatController {
     userId: string,
     otherUserId: string,
   ) => {
+    pubClient.publish('ready_to_chat', JSON.stringify({
+      pair: { userId, otherUserId, conversationId },
+      roomName: userId,
+    }));
+
     socketEventEmitterService.emit({
       channel: 'ready_to_chat',
       data: {

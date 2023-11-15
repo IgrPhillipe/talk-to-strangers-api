@@ -5,7 +5,7 @@ import {
   EntityNotFoundException,
   ExceptionTypes,
 } from 'src/exceptions';
-import { socketEventEmitterService } from 'src/server';
+import { pubClient, socketEventEmitterService } from 'src/server';
 
 class ExitGroupController {
   async exit(req: Request, res: Response, next: NextFunction) {
@@ -32,6 +32,7 @@ class ExitGroupController {
         guests: group.guests - 1,
       });
 
+      pubClient.publish(`group-${groupId}`, JSON.stringify({ total: updatedGroup?.guests }));
       socketEventEmitterService.emit({
         channel: `group-${groupId}`,
         data: {

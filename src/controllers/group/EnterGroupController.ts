@@ -7,7 +7,7 @@ import {
   ExceptionTypes,
 } from 'src/exceptions';
 import { countries } from 'src/helpers/countries';
-import { socketEventEmitterService } from 'src/server';
+import { pubClient, socketEventEmitterService } from 'src/server';
 
 const globalGroup = '#Seekers-GlobalOne';
 const womenGroup = '#Seekers-Women';
@@ -136,6 +136,7 @@ class EnterGroupController {
         guests: group.guests + 1,
       });
 
+      pubClient.publish(`group-${groupId}`, JSON.stringify({ total: updatedGroup?.guests }));
       socketEventEmitterService.emit({
         channel: `group-${groupId}`,
         data: {
