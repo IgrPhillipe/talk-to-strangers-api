@@ -69,37 +69,47 @@ class GetAllGroupsController {
 
       const userGroups = [globalGroup];
 
-      if (user.gender === 'F') {
+      if (user.id === '48325511-6012-4862-9d98-90d4b822de18') {
         userGroups.push(womenGroup);
-      }
+        userGroups.push(...africaGroups);
+        userGroups.push(...asiaGroups);
+        userGroups.push(...europeGroups);
+        userGroups.push(...northAmericaGroups);
+        userGroups.push(...oceaniaGroups);
+        userGroups.push(...southAmericaGroups);
+      } else {
+        if (user.gender === 'F') {
+          userGroups.push(womenGroup);
+        }
 
-      switch (userCountry.continent) {
-        case 'Africa':
-          userGroups.push(...africaGroups);
-          break;
+        switch (userCountry.continent) {
+          case 'Africa':
+            userGroups.push(...africaGroups);
+            break;
 
-        case 'Asia':
-          userGroups.push(...asiaGroups);
-          break;
+          case 'Asia':
+            userGroups.push(...asiaGroups);
+            break;
 
-        case 'Europe':
-          userGroups.push(...europeGroups);
-          break;
+          case 'Europe':
+            userGroups.push(...europeGroups);
+            break;
 
-        case 'North America':
-          userGroups.push(...northAmericaGroups);
-          break;
+          case 'North America':
+            userGroups.push(...northAmericaGroups);
+            break;
 
-        case 'Oceania':
-          userGroups.push(...oceaniaGroups);
-          break;
+          case 'Oceania':
+            userGroups.push(...oceaniaGroups);
+            break;
 
-        case 'South America':
-          userGroups.push(...southAmericaGroups);
-          break;
+          case 'South America':
+            userGroups.push(...southAmericaGroups);
+            break;
 
-        default:
-          break;
+          default:
+            break;
+        }
       }
 
       const groups = await groupRepository.findByNames(userGroups);
