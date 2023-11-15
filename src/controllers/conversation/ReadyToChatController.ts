@@ -93,38 +93,26 @@ class ReadyToChatController {
           ...this.shuffleArray(femaleAndOther),
         ];
 
-        shuffledQueue.forEach(async (_, index, array) => {
-          if (index % 2 === 0 && index + 1 < array.length) {
-            const { id: userId } = array[index];
-            const { id: otherUserId } = array[index + 1];
+        const findOrCreateConversation = async (
+          index: number,
+          array: any[],
+        ) => {
+          if (index >= array.length - 1) {
+            return;
+          }
 
-            const conversationAlreadyExists =
-              await conversationRepository.findByUsers({
-                userId,
-                otherUserId,
-              });
+          const { id: userId } = array[index];
+          const { id: otherUserId } = array[index + 1];
 
-            if (conversationAlreadyExists) {
-              const nextUser = index + 2;
+          const conversationAlreadyExists =
+            await conversationRepository.findByUsers({
+              userId,
+              otherUserId,
+            });
 
-              if (nextUser < array.length) {
-                const conversationId = randomUUID();
-                const { id: nextUserId } = array[nextUser];
-
-                shuffledQueue.splice(nextUser, 1);
-
-                this.emitConversation(conversationId, nextUserId, otherUserId);
-                this.emitConversation(conversationId, otherUserId, nextUserId);
-
-                await Promise.all([
-                  conversationRequestQueue.removeFromQueue(userId),
-                  conversationRequestQueue.removeFromQueue(otherUserId),
-                ]);
-              }
-
-              return;
-            }
-
+          if (conversationAlreadyExists || userId === otherUserId) {
+            await findOrCreateConversation(index + 2, array);
+          } else {
             const conversationId = randomUUID();
 
             const conversation = await conversationRepository.create({
@@ -140,8 +128,12 @@ class ReadyToChatController {
               conversationRequestQueue.removeFromQueue(userId),
               conversationRequestQueue.removeFromQueue(otherUserId),
             ]);
+
+            await findOrCreateConversation(index + 2, array);
           }
-        });
+        };
+
+        await findOrCreateConversation(0, shuffledQueue);
 
         res.locals = {
           status: 200,
