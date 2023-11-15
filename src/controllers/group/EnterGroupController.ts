@@ -9,7 +9,11 @@ import {
 import { countries } from 'src/helpers/countries';
 import { pubClient, socketEventEmitterService } from 'src/server';
 
-const globalGroup = '#Seekers-GlobalOne';
+const globalGroup = [
+  '#Seekers-GlobalOne',
+  '#Seekers-GlobalTwo',
+  '#Seekers-GlobalThree',
+];
 const womenGroup = '#Seekers-Women';
 
 const africaGroups = [
@@ -73,7 +77,7 @@ class EnterGroupController {
         });
       }
 
-      const userGroups = [globalGroup];
+      const userGroups = [...globalGroup];
 
       if (user.gender === 'F') {
         userGroups.push(womenGroup);
@@ -136,7 +140,10 @@ class EnterGroupController {
         guests: group.guests + 1,
       });
 
-      pubClient.publish(`group-${groupId}`, JSON.stringify({ total: updatedGroup?.guests }));
+      pubClient.publish(
+        `group-${groupId}`,
+        JSON.stringify({ total: updatedGroup?.guests }),
+      );
       socketEventEmitterService.emit({
         channel: `group-${groupId}`,
         data: {
