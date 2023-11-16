@@ -18,7 +18,7 @@ export const sendEmail = async (data: {
   const { emailTo, subject, htmlTemplate } = data;
 
   await smtpTransport.sendMail({
-    from: process.env.EMAIL_USER,
+    from: 'Talk To Strangers App (Seek Discomfort)',
     to: emailTo,
     subject,
     html: htmlTemplate,
