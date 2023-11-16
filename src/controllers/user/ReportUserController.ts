@@ -27,17 +27,6 @@ class ReportUserController {
           message: 'User not found',
         });
 
-      const conversation = await conversationRepository.findById(
-        conversationId,
-      );
-
-      if (!conversation) {
-        throw new EntityNotFoundException({
-          field: 'conversationId',
-          message: `Conversation not found ${conversationId}`,
-        });
-      }
-
       const htmlTemplate = getReportUserEmailTemplate({
         motive,
         userId,
