@@ -11,19 +11,20 @@ export const getReportUserEmailTemplate = (data: {
     data;
 
   const template = `
-    <div>
-    <p>Hi,</p>
-    <p>A message by ${userName} was reported. Please find the details below:</p>
-    <p><b>Message ID:</b> ${messageId}</p>
-    <p><b>Conversation ID:</b> ${conversationId}</p>
-    <p><b>User ID:</b> ${userId}</p>
-    <p><b>Message:</b> ${message}</p>
-    <p><b>Report motive:</b> ${motive}</p>
-    <p><b>Date:</b> ${date}</p>
-    <br />
-    <br />
-    <p>Kindly verify and respond,</p>
-    </div>
+  <div>
+  <p>Hi,
+  <br />
+  A message by ${userName} was reported. Please find the details below:</p>
+  <b>Message ID:</b> ${messageId} <br/>
+  <b>Conversation ID:</b> ${conversationId} <br/>
+  <b>User ID:</b> ${userId} <br/>
+  <b>Message:</b> ${message} <br/>
+  <b>Report motive:</b> ${motive} <br/>
+  <b>Date:</b> ${date}</p>
+  
+  <p>Kindly verify and respond,</p>
+  </div>
+  
   `;
 
   return template;
