@@ -73,7 +73,7 @@ class GetAllGroupsController {
 
       const userGroups = [...globalGroup];
 
-      if (user.id === '48325511-6012-4862-9d98-90d4b822de18') {
+      if (user.id === (process.env.ADMIN_ID as string)) {
         userGroups.push(womenGroup);
         userGroups.push(...africaGroups);
         userGroups.push(...asiaGroups);

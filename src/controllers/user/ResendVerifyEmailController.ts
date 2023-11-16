@@ -4,7 +4,6 @@ import { requiredFieldsValidator } from 'src/validation';
 
 import { EntityNotFoundException } from 'src/exceptions';
 import { getVerifyEmailTemplate } from 'src/helpers/templates/verifyEmailTemplate';
-import { AvailableLanguages } from 'src/helpers/templates';
 import { sendEmail } from 'src/services';
 
 class ResendVerifyEmailController {
@@ -45,19 +44,14 @@ class ResendVerifyEmailController {
         expirationCode,
       });
 
-      const isBrazilian = user.country === 'Brasil';
-
       const htmlTemplate = getVerifyEmailTemplate({
         expirationCode,
         verificationCode,
-        language: isBrazilian ? AvailableLanguages.PT : AvailableLanguages.EN,
       });
 
       await sendEmail({
         emailTo: email,
-        subject: isBrazilian
-          ? 'Talk to Strangers - Verifique seu email'
-          : 'Talk to Strangers - Verify your email',
+        subject: 'Talk to Strangers - Verify your email',
         htmlTemplate,
       });
 

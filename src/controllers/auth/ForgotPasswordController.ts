@@ -3,10 +3,7 @@ import { NextFunction, Request, Response } from 'express';
 import userRepository from '@repositories/userRepository';
 import { requiredFieldsValidator } from 'src/validation';
 import { sendEmail } from 'src/services';
-import {
-  AvailableLanguages,
-  getForgotPasswordTemplate,
-} from 'src/helpers/templates';
+import { getForgotPasswordTemplate } from 'src/helpers/templates';
 import { EntityNotFoundException } from 'src/exceptions';
 
 class ForgotPasswordController {
@@ -46,19 +43,14 @@ class ForgotPasswordController {
         expirationCode,
       });
 
-      const isBrazilian = user.country === 'Brazil';
-
       const htmlTemplate = getForgotPasswordTemplate({
         expirationCode,
         verificationCode,
-        language: isBrazilian ? AvailableLanguages.PT : AvailableLanguages.EN,
       });
 
       await sendEmail({
         emailTo: email,
-        subject: isBrazilian
-          ? 'Talk to Strangers - Recuperar Senha'
-          : 'Talk to Strangers - Reset Password',
+        subject: 'Talk to Strangers - Reset Password',
         htmlTemplate,
       });
 

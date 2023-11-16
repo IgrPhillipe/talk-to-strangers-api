@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   GetUserController,
   RegisterUserController,
+  ReportUserController,
   ResendVerifyEmailController,
   StartConversationController,
   VerifyUserController,
@@ -11,6 +12,8 @@ import auth from '@middlewares/auth';
 const UserRouter = Router();
 
 UserRouter.route('/user/me').get(auth, GetUserController.getUser);
+
+UserRouter.route('/user/report').post(auth, ReportUserController.report);
 
 UserRouter.route('/user/register').post(RegisterUserController.register);
 

@@ -12,7 +12,6 @@ import {
 } from 'src/exceptions';
 import { sendEmail } from 'src/services';
 import { getVerifyEmailTemplate } from 'src/helpers/templates/verifyEmailTemplate';
-import { AvailableLanguages } from 'src/helpers/templates';
 import conversationRepository from '@repositories/conversationRepository';
 import { randomUUID } from 'crypto';
 
@@ -101,19 +100,14 @@ class RegisterUserController {
         id: randomUUID(),
       });
 
-      const isBrazilian = user.country === 'Brazil';
-
       const htmlTemplate = getVerifyEmailTemplate({
         verificationCode,
         expirationCode,
-        language: isBrazilian ? AvailableLanguages.PT : AvailableLanguages.EN,
       });
 
       await sendEmail({
         emailTo: email,
-        subject: isBrazilian
-          ? 'Talk to Strangers - Verifique seu email'
-          : 'Talk to Strangers - Verify your email',
+        subject: 'Talk to Strangers - Verify your email',
         htmlTemplate,
       });
 
