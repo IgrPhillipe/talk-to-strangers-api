@@ -42,10 +42,13 @@ class ReadyToChatController {
     userId: string,
     otherUserId: string,
   ) => {
-    pubClient.publish('ready_to_chat', JSON.stringify({
-      pair: { userId, otherUserId, conversationId },
-      roomName: userId,
-    }));
+    pubClient.publish(
+      'ready_to_chat',
+      JSON.stringify({
+        pair: { userId, otherUserId, conversationId },
+        roomName: userId,
+      }),
+    );
 
     socketEventEmitterService.emit({
       channel: 'ready_to_chat',
@@ -78,7 +81,7 @@ class ReadyToChatController {
               acc.male.push(item);
             }
 
-            if (['M', 'F'].includes(item.gender)) {
+            if (['O', 'F'].includes(item.gender)) {
               acc.femaleAndOther.push(item);
             }
 
