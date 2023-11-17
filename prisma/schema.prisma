@@ -23,6 +23,7 @@ model User {
   updatedAt        DateTime  @updatedAt
   isAtTalk         Boolean   @default(false) @map("is_at_talk")
   isVerified       Boolean   @default(false) @map("is_verified")
+  tag              String    @default("ALLOWED")
 
   myTalks     Conversation[] @relation("my_talks")
   talksWithMe Conversation[] @relation("talks_with_me")

@@ -6,6 +6,11 @@ export enum UserGender {
   other = 'O',
 }
 
+export enum UserTags {
+  allowed = 'ALLOWED',
+  banned = 'BANNED',
+}
+
 export type UserEntity = {
   id: string;
   email: string;
@@ -21,6 +26,7 @@ export type UserEntity = {
   createdAt: Date;
   updatedAt: Date;
   isVerified: boolean;
+  tag: string;
 };
 
 export type UserConversation = {
