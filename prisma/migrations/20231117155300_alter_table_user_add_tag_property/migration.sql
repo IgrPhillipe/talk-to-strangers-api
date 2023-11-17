@@ -1,5 +1,5 @@
 -- AlterTable
-ALTER TABLE "user" ADD COLUMN     "tag" BOOLEAN DEFAULT 'ALLOWED';
+ALTER TABLE "user" ADD COLUMN     "tag" TEXT DEFAULT 'ALLOWED';
 
 -- SetDefaultValueAsFalse
 UPDATE "user" SET "tag" = 'ALLOWED';
