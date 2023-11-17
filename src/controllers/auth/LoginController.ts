@@ -11,6 +11,7 @@ import {
 import userRepository from '@repositories/userRepository';
 import { requiredFieldsValidator } from 'src/validation';
 import conversationRepository from '@repositories/conversationRepository';
+import { UserTags } from 'src/entities';
 
 class LoginController {
   login = async (req: Request, res: Response, next: NextFunction) => {
@@ -22,6 +23,13 @@ class LoginController {
       const user = await userRepository.findByEmail(email);
 
       if (!user) throw new InvalidCredentialsException();
+
+      if (user.tag === UserTags.banned) throw new DefaultException({
+        type: ExceptionTypes.USER,
+        code: 'USER_BANNED',
+        message: 'User banned',
+        statusCode: 403,
+      });
 
       const adminConversation = await conversationRepository.findByUsers({
         otherUserId: process.env.ADMIN_ID as string,
