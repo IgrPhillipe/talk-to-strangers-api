@@ -6,6 +6,7 @@ import {
   UserEntity,
   UserEntityWithRelations,
   UserGender,
+  UserTags,
 } from 'src/entities';
 import { PrismaException } from 'src/exceptions';
 
@@ -13,13 +14,14 @@ type BasicConversation = { id: string; createdAt: Date; updatedAt: Date };
 
 class UserRepository {
   toDomain(data: User): UserEntity {
-    const { verificationCode, expirationCode, gender, ...userProps } = data;
+    const { verificationCode, expirationCode, gender, tag, ...userProps } = data;
 
     const user: UserEntity = {
       ...userProps,
       ...(verificationCode ? { verificationCode } : {}),
       ...(expirationCode ? { expirationCode } : {}),
       gender: data.gender as UserGender,
+      tag: data.tag as UserTags,
     };
 
     return user;
@@ -35,6 +37,7 @@ class UserRepository {
       verificationCode,
       expirationCode,
       gender,
+      tag,
       myTalks,
       talksWithMe,
       ...userProps
@@ -61,6 +64,7 @@ class UserRepository {
       ...(verificationCode ? { verificationCode } : {}),
       ...(expirationCode ? { expirationCode } : {}),
       gender: data.gender as UserGender,
+      tag: data.tag as UserTags,
       conversations: [...myConversations, ...conversationsWithMe],
     };
 
@@ -77,6 +81,24 @@ class UserRepository {
       const user = await prisma.user.create({ data });
 
       return this.toDomain(user);
+    } catch (error) {
+      throw new PrismaException(error);
+    }
+  }
+
+  async findAuthUser(id: string): Promise<{ id: string; tag: UserTags } | null> {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          tag: true,
+        }
+      });
+
+      if (!user) return null;
+
+      return { ...user, tag: user.tag as UserTags };
     } catch (error) {
       throw new PrismaException(error);
     }

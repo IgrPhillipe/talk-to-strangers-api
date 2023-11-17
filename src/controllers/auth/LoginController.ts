@@ -29,6 +29,7 @@ class LoginController {
         code: 'USER_BANNED',
         message: 'User banned',
         statusCode: 403,
+        data: 'User banned',
       });
 
       const adminConversation = await conversationRepository.findByUsers({
