@@ -12,9 +12,11 @@ class AddAdminMessagesToQueueController {
       requiredFieldsValidator({ message });
 
       const conversations =
-        await conversationRepository.findAllAdminConversations();
+        await conversationRepository.findAllAdminConversationsForBatchMessages();
 
-      conversations?.forEach(async (conversation) => {
+      if (!conversations) return next();
+
+      await Promise.all(conversations.map(async (conversation) => {
         const { id: conversationId } = conversation;
 
         await adminMessagesQueue.addToQueue({
@@ -22,7 +24,7 @@ class AddAdminMessagesToQueueController {
           conversationId,
           message,
         });
-      });
+      }));
 
       res.locals = {
         status: 201,

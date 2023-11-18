@@ -144,6 +144,24 @@ class ConversationRepository {
     }
   }
 
+  async findAllAdminConversationsForBatchMessages(): Promise<Array<{ id: string }> | null> {
+    try {
+      const conversations = await prisma.conversation.findMany({
+        where: {
+          otherUserId: process.env.ADMIN_ID as string,
+          isVerified: true,
+        },
+        select: { id: true },
+      });
+
+      if (!conversations) return null;
+
+      return conversations;
+    } catch (error) {
+      throw new PrismaException(error);
+    }
+  }
+
   async delete(id: string): Promise<ConversationEntity> {
     try {
       const conversation = await prisma.conversation.delete({ where: { id } });
