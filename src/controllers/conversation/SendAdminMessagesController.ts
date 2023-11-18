@@ -10,7 +10,7 @@ class AddAdminMessagesToQueueController {
       if (queue.length) {
         const messagesToSend = queue.slice(0, 9);
 
-        messagesToSend.forEach(async (messageToSend) => {
+        const promises = messagesToSend.map(async (messageToSend) => {
           const { id, conversationId, message } = messageToSend;
 
           try {
@@ -35,6 +35,8 @@ class AddAdminMessagesToQueueController {
             console.log(`Error sending message to TalkJS:${id}`);
           }
         });
+
+        await Promise.all(promises);
 
         res.locals = {
           status: 200,

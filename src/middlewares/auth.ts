@@ -22,7 +22,6 @@ export default async function auth(
     const tokenService = new TokenService();
 
     const payload = tokenService.verifyAccessToken(token);
-
     const user = await userRepository.findAuthUser(payload.id);
 
     if (!user) {

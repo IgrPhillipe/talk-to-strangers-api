@@ -14,7 +14,8 @@ type BasicConversation = { id: string; createdAt: Date; updatedAt: Date };
 
 class UserRepository {
   toDomain(data: User): UserEntity {
-    const { verificationCode, expirationCode, gender, tag, ...userProps } = data;
+    const { verificationCode, expirationCode, gender, tag, ...userProps } =
+      data;
 
     const user: UserEntity = {
       ...userProps,
@@ -86,14 +87,16 @@ class UserRepository {
     }
   }
 
-  async findAuthUser(id: string): Promise<{ id: string; tag: UserTags } | null> {
+  async findAuthUser(
+    id: string,
+  ): Promise<{ id: string; tag: UserTags } | null> {
     try {
       const user = await prisma.user.findUnique({
         where: { id },
         select: {
           id: true,
           tag: true,
-        }
+        },
       });
 
       if (!user) return null;
