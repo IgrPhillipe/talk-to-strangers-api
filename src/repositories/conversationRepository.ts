@@ -144,14 +144,36 @@ class ConversationRepository {
     }
   }
 
-  async findAllAdminConversationsForBatchMessages(): Promise<Array<{ id: string }> | null> {
+  async countAllAdminConversationsForBatchMessages(): Promise<number> {
     try {
+      const conversationsQuantity = await prisma.conversation.count({
+        where: {
+          otherUserId: process.env.ADMIN_ID as string,
+          isVerified: true,
+        },
+      });
+
+      return conversationsQuantity;
+    } catch (error) {
+      throw new PrismaException(error);
+    }
+  }
+
+  async findAllAdminConversationsForBatchMessages(filters: {
+    take: number;
+    skip: number;
+  }): Promise<Array<{ id: string }> | null> {
+    try {
+      const { take, skip } = filters;
+
       const conversations = await prisma.conversation.findMany({
         where: {
           otherUserId: process.env.ADMIN_ID as string,
           isVerified: true,
         },
         select: { id: true },
+        take,
+        skip,
       });
 
       if (!conversations) return null;

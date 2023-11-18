@@ -1,3 +1,6 @@
+/* eslint-disable no-continue */
+/* eslint-disable no-await-in-loop */
+/* eslint-disable no-restricted-syntax */
 import { NextFunction, Request, Response } from 'express';
 import { requiredFieldsValidator } from '@validation/requiredFieldsValidator';
 import { adminMessagesQueue } from 'src/services/redis';
@@ -11,20 +14,30 @@ class AddAdminMessagesToQueueController {
 
       requiredFieldsValidator({ message });
 
-      const conversations =
-        await conversationRepository.findAllAdminConversationsForBatchMessages();
+      const allConversationsCount = await conversationRepository.countAllAdminConversationsForBatchMessages();
 
-      if (!conversations) return next();
+      const QUERY_LIMIT = Number(process.env.QUERY_LIMIT ?? 500);
+      const amountOfQueries = Math.ceil(allConversationsCount / QUERY_LIMIT);
 
-      await Promise.all(conversations.map(async (conversation) => {
-        const { id: conversationId } = conversation;
+      for (const index of [...Array(amountOfQueries).keys()]) {
+        const conversations =
+          await conversationRepository.findAllAdminConversationsForBatchMessages({
+            take: QUERY_LIMIT,
+            skip: QUERY_LIMIT * index,
+          });
 
-        await adminMessagesQueue.addToQueue({
-          id: randomUUID(),
-          conversationId,
-          message,
-        });
-      }));
+        if (!conversations) continue;
+
+        await Promise.all(conversations.map(async (conversation) => {
+          const { id: conversationId } = conversation;
+
+          await adminMessagesQueue.addToQueue({
+            id: randomUUID(),
+            conversationId,
+            message,
+          });
+        }));
+      }
 
       res.locals = {
         status: 201,
