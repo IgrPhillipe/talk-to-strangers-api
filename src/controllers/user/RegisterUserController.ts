@@ -88,9 +88,9 @@ class RegisterUserController {
         birthday,
         country,
         gender,
-        verificationCode,
-        expirationCode,
-        isVerified: false,
+        verificationCode: null,
+        expirationCode: null,
+        isVerified: true,
       });
 
       const adminConversation = await conversationRepository.create({
@@ -100,16 +100,16 @@ class RegisterUserController {
         id: randomUUID(),
       });
 
-      const htmlTemplate = getVerifyEmailTemplate({
-        verificationCode,
-        expirationCode,
-      });
+      // const htmlTemplate = getVerifyEmailTemplate({
+      //   verificationCode,
+      //   expirationCode,
+      // });
 
-      await sendEmail({
-        emailTo: email,
-        subject: 'Talk to Strangers - Verify your email',
-        htmlTemplate,
-      });
+      // await sendEmail({
+      //   emailTo: email,
+      //   subject: 'Talk to Strangers - Verify your email',
+      //   htmlTemplate,
+      // });
 
       res.locals = {
         status: 201,
